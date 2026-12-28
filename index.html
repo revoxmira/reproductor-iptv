@@ -1,736 +1,1221 @@
 <!doctype html>
 <html lang="es">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <meta name="color-scheme" content="light dark" />
-    <link rel="apple-touch-icon" href="apple-touch-icon-pm.png" />
-    <link rel="icon" type="image/png" sizes="64x64" href="favicon-64-pm.png" />
-    <title>Utilidades WebApp</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,62..125,100..900;1,62..125,100..900&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
-    <style>
-      :root {
-        color-scheme: light dark;
-        --bg: #f4f6f8;
-        --card: #ffffff;
-        --ink: #0a1622;
-        --ink-2: #4c5d6d;
-        --line: #d9e1e8;
-        --grid-line: rgba(10, 22, 34, 0.055);
-        --accent: #0e7c86;
-        --on-accent: #ffffff;
-      }
-      @media (prefers-color-scheme: dark) {
-        :root {
-          --bg: #070d14;
-          --card: #0d1722;
-          --ink: #eef4f8;
-          --ink-2: #9db0bf;
-          --line: #1e2e3d;
-          --grid-line: rgba(238, 244, 248, 0.05);
-          --accent: #2bb3c0;
-        }
-      }
-      * { box-sizing: border-box; }
-      html { -webkit-text-size-adjust: 100%; }
-      body {
-        margin: 0;
-        font-family: "Archivo", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-        background-color: var(--bg);
-        background-image:
-          linear-gradient(var(--grid-line) 1px, transparent 1px),
-          linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
-        background-size: 72px 72px;
-        color: var(--ink);
-        padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
-      }
-      main {
-        max-width: 1180px;
-        margin: 0 auto;
-        padding: 26px 20px 48px;
-      }
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<meta name="description" content="Reproductor IPTV en el navegador: carga tus listas M3U, busca canales, guarda favoritos y reproduce en directo.">
+<link rel="canonical" href="https://reproductor.panchomira.es/">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="assets/icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0a0e1a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Reproductor IPTV">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Reproductor IPTV</title>
+<style>
+  :root{
+    --bg:#0a0e1a; --bg2:#0e1424; --panel:#121a2e; --panel2:#182238; --line:#24304d;
+    --txt:#eef2fb; --mut:#93a3c0; --acc:#22d3ee; --acc2:#818cf8; --amber:#fbbf24;
+    --red:#f43f5e; --ok:#34d399; --chip:#1a2540; --radius:14px;
+    --shadow:0 18px 44px rgba(0,0,0,.45);
+  }
+  @media (prefers-color-scheme: light){
+    :root{ --bg:#e9eef6; --bg2:#dde6f2; --panel:#ffffff; --panel2:#f2f6fc; --line:#c9d5e8;
+      --txt:#12203a; --mut:#5b6d8c; --acc:#0284c7; --acc2:#4f46e5; --chip:#eef3fb;
+      --shadow:0 14px 34px rgba(30,50,90,.16); }
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0;background:radial-gradient(1100px 520px at 85% -10%,rgba(56,89,199,.35),transparent 60%),
+    radial-gradient(800px 420px at -10% 0%,rgba(14,116,144,.28),transparent 55%),var(--bg);
+    color:var(--txt);font:16px/1.45 "Archivo","Segoe UI",system-ui,-apple-system,sans-serif;
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));}
+  button,select,input,textarea{font:inherit;color:inherit}
+  button{cursor:pointer}
+  button,select,input:not([type=range]){min-height:2.5rem}
+  .wrap{max-width:1440px;margin:0 auto;padding:14px 14px 28px}
+  /* Barra superior */
+  .toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  .search{flex:1 1 220px;display:flex;align-items:center;gap:8px;background:var(--panel);
+    border:1px solid var(--line);border-radius:12px;padding:0 12px}
+  .search svg{flex:none;opacity:.65}
+  .search input{flex:1;min-width:0;background:none;border:0;outline:0;padding:10px 0}
+  .search input::placeholder{color:var(--mut)}
+  select{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:0 10px;max-width:46vw}
+  .btn{display:inline-flex;align-items:center;gap:7px;background:var(--panel);border:1px solid var(--line);
+    border-radius:12px;padding:8px 14px;font-weight:600}
+  .btn:hover{border-color:var(--acc)}
+  .btn.primary{background:linear-gradient(135deg,#0891b2,#4f46e5);color:#fff;border-color:transparent}
+  .btn[aria-pressed="true"]{background:var(--amber);color:#231a02;border-color:transparent}
+  .btn:disabled{opacity:.45;cursor:default}
+  /* Listas cargadas + libres */
+  .listsbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:12px 0 4px}
+  .listsbar .lab{font-size:.82rem;color:var(--mut);font-weight:700;letter-spacing:.04em;text-transform:uppercase}
+  .listchip{display:inline-flex;align-items:center;gap:8px;background:var(--chip);border:1px solid var(--line);
+    border-radius:999px;padding:6px 6px 6px 14px;font-weight:600;min-height:2.5rem}
+  .listchip.active{border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc)}
+  .listchip .n{font-size:.78rem;color:var(--mut);font-weight:500}
+  .listchip .x{width:32px;height:32px;border-radius:50%;border:0;background:transparent;color:var(--mut);font-size:1rem;line-height:1}
+  .listchip .x:hover{color:var(--red)}
+  .preset{background:transparent;border:1px dashed var(--line);border-radius:999px;padding:7px 13px;color:var(--mut);font-weight:600;min-height:2.5rem}
+  .preset:hover{color:var(--acc);border-color:var(--acc)}
+  .preset:disabled{opacity:.5}
+  /* Rejilla principal */
+  .grid{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(320px,1fr);gap:16px;margin-top:12px;align-items:start}
+  .stage{min-width:0}
+  .videowrap{position:relative;background:#000;border-radius:18px;overflow:hidden;box-shadow:var(--shadow);
+    aspect-ratio:16/9;border:1px solid var(--line)}
+  video{width:100%;height:100%;display:block;background:#000;object-fit:contain}
+  .bug{position:absolute;top:12px;left:12px;display:flex;gap:8px;align-items:center;pointer-events:none}
+  .livebadge{display:none;align-items:center;gap:6px;background:var(--red);color:#fff;font-weight:800;
+    font-size:.72rem;letter-spacing:.08em;padding:4px 10px;border-radius:999px}
+  .livebadge.on{display:inline-flex}
+  .livebadge i{width:7px;height:7px;border-radius:50%;background:#fff;animation:pulse 1.4s infinite}
+  @keyframes pulse{50%{opacity:.25}}
+  @media (prefers-reduced-motion:reduce){.livebadge i{animation:none}}
+  .statebadge{background:rgba(5,10,22,.72);color:#dbe7ff;font-size:.78rem;font-weight:600;
+    padding:4px 10px;border-radius:999px;backdrop-filter:blur(4px)}
+  .bigplay{position:absolute;inset:0;display:flex;flex-direction:column;gap:12px;align-items:center;justify-content:center;
+    background:linear-gradient(180deg,rgba(4,8,18,.25),rgba(4,8,18,.72));border:0;color:#fff;width:100%}
+  .bigplay .disc{width:78px;height:78px;border-radius:50%;display:grid;place-items:center;
+    background:linear-gradient(135deg,#0891b2,#4f46e5);box-shadow:0 12px 34px rgba(0,0,0,.5)}
+  .bigplay b{font-size:1.15rem}
+  .bigplay span{color:#b9c8e4;font-size:.92rem;max-width:82%;text-align:center}
+  .bigplay[hidden]{display:none}
+  .spinner{position:absolute;inset:0;display:none;place-items:center;pointer-events:none}
+  .spinner.on{display:grid}
+  .spinner i{width:52px;height:52px;border-radius:50%;border:5px solid rgba(255,255,255,.25);
+    border-top-color:var(--acc);animation:spin .8s linear infinite}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  /* Info del canal */
+  .now{margin-top:14px;background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:14px 16px}
+  .now h1{font-size:1.35rem;margin:0;line-height:1.2;overflow-wrap:anywhere}
+  .now .sub{color:var(--mut);margin-top:3px;font-size:.92rem}
+  .epgnow{margin-top:10px;display:none;gap:4px;font-size:.94rem}
+  .epgnow.on{display:grid}
+  .epgnow .t{color:var(--acc);font-weight:700;font-variant-numeric:tabular-nums}
+  .epgnow .next{color:var(--mut)}
+  .urlrow[hidden]{display:none}
+  .urlrow{display:flex;gap:8px;align-items:center;margin-top:10px}
+  .urlrow code{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+    font: .8rem ui-monospace,Menlo,monospace;color:var(--mut);background:var(--panel2);
+    border:1px solid var(--line);border-radius:9px;padding:8px 10px}
+  .mini{padding:6px 11px;font-size:.88rem;border-radius:10px}
+  /* Controles */
+  .controls{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:12px}
+  .ctl{width:48px;height:48px;border-radius:13px;border:1px solid var(--line);background:var(--panel);
+    display:grid;place-items:center}
+  .ctl:hover{border-color:var(--acc)}
+  .ctl.main{width:58px;background:linear-gradient(135deg,#0891b2,#4f46e5);color:#fff;border-color:transparent}
+  .ctl[aria-pressed="true"]{background:var(--amber);color:#231a02;border-color:transparent}
+  .vol{display:flex;align-items:center;gap:6px;background:var(--panel);border:1px solid var(--line);
+    border-radius:13px;padding:0 12px;height:48px}
+  input[type=range]{accent-color:var(--acc);width:96px;height:36px}
+  .seekrow{display:none;align-items:center;gap:10px;margin-top:10px;font-size:.85rem;color:var(--mut);
+    font-variant-numeric:tabular-nums}
+  .seekrow.on{display:flex}
+  .seekrow input{flex:1;width:auto}
+  .trackrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+  .trackrow label{display:flex;flex-direction:column;gap:4px;font-size:.78rem;font-weight:700;
+    letter-spacing:.04em;text-transform:uppercase;color:var(--mut);flex:1 1 130px}
+  .trackrow select{width:100%;max-width:none}
+  .stats{margin-top:10px;color:var(--mut);font-size:.85rem;font-variant-numeric:tabular-nums;min-height:1.2em}
+  .errbox{display:none;margin-top:12px;background:rgba(244,63,94,.12);border:1px solid var(--red);
+    border-radius:var(--radius);padding:13px 15px}
+  .errbox.on{display:block}
+  .errbox b{color:var(--red)}
+  .errbox p{margin:5px 0 10px;font-size:.93rem}
+  .errbox .row{display:flex;gap:8px;flex-wrap:wrap}
+  /* Canales */
+  .channels{background:var(--panel);border:1px solid var(--line);border-radius:18px;overflow:hidden}
+  .ch-head{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:12px 14px;border-bottom:1px solid var(--line)}
+  .seg{display:flex;background:var(--panel2);border:1px solid var(--line);border-radius:11px;padding:3px}
+  .seg button{border:0;background:transparent;border-radius:8px;padding:7px 12px;font-weight:600;color:var(--mut);min-height:2.25rem}
+  .seg button[aria-pressed="true"]{background:var(--panel);color:var(--txt);box-shadow:0 1px 5px rgba(0,0,0,.25)}
+  .ch-count{margin-left:auto;color:var(--mut);font-size:.88rem;font-variant-numeric:tabular-nums}
+  .ch-list{max-height:calc(100dvh - 215px);min-height:280px;overflow:auto;overscroll-behavior:contain}
+  .ch{display:flex;gap:12px;align-items:center;width:100%;text-align:left;background:none;border:0;
+    border-bottom:1px solid var(--line);padding:9px 12px;min-height:62px}
+  .ch:hover{background:var(--panel2)}
+  .ch.playing{background:linear-gradient(90deg,rgba(34,211,238,.16),transparent 70%)}
+  .ch .logo{width:52px;height:44px;flex:none;border-radius:9px;background:var(--panel2);
+    border:1px solid var(--line);display:grid;place-items:center;overflow:hidden;
+    font-weight:800;color:var(--acc2);font-size:.95rem}
+  .ch .logo img{width:100%;height:100%;object-fit:contain;padding:3px}
+  .ch .meta{flex:1;min-width:0}
+  .ch .name{font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .ch.playing .name{color:var(--acc)}
+  .ch .grp{color:var(--mut);font-size:.82rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .ch .eq{display:none;gap:2.5px;align-items:flex-end;height:16px;flex:none}
+  .ch.playing .eq{display:flex}
+  .ch .eq i{width:3.5px;background:var(--acc);border-radius:2px;animation:eq .9s ease-in-out infinite}
+  .ch .eq i:nth-child(2){animation-delay:.25s}.ch .eq i:nth-child(3){animation-delay:.5s}
+  @keyframes eq{0%,100%{height:5px}50%{height:16px}}
+  @media (prefers-reduced-motion:reduce){.ch .eq i{animation:none;height:11px}}
+  .fav{flex:none;width:42px;height:42px;border-radius:50%;border:0;background:transparent;
+    color:var(--mut);font-size:1.25rem;line-height:1}
+  .fav[aria-pressed="true"]{color:var(--amber)}
+  .empty{padding:34px 22px;text-align:center;color:var(--mut)}
+  .empty b{color:var(--txt);display:block;font-size:1.05rem;margin-bottom:6px}
+  .more{width:100%;border:0;background:var(--panel2);padding:14px;font-weight:700;color:var(--acc)}
+  /* Modal añadir */
+  dialog{border:1px solid var(--line);background:var(--panel);color:var(--txt);border-radius:18px;
+    width:min(640px,94vw);max-height:92dvh;overflow:auto;padding:0;box-shadow:var(--shadow)}
+  dialog::backdrop{background:rgba(3,6,14,.66);backdrop-filter:blur(3px)}
+  .dlg-head{display:flex;align-items:center;justify-content:space-between;padding:16px 18px 0}
+  .dlg-head h2{margin:0;font-size:1.2rem}
+  .dlg-body{padding:14px 18px 20px}
+  .tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:16px}
+  .tabs button{border:1px solid var(--line);background:var(--panel2);border-radius:999px;
+    padding:8px 14px;font-weight:650;color:var(--mut)}
+  .tabs button[aria-pressed="true"]{background:linear-gradient(135deg,#0891b2,#4f46e5);color:#fff;border-color:transparent}
+  .field{display:grid;gap:5px;margin-bottom:13px}
+  .field label{font-size:.85rem;font-weight:700;color:var(--mut)}
+  .field input,.field textarea{background:var(--panel2);border:1px solid var(--line);border-radius:11px;padding:11px 12px;width:100%}
+  .field textarea{min-height:150px;font:.85rem ui-monospace,Menlo,monospace;resize:vertical}
+  .hint{color:var(--mut);font-size:.88rem;margin:0 0 13px}
+  .presetgrid{display:grid;gap:9px}
+  .presetcard{display:flex;gap:12px;align-items:center;text-align:left;background:var(--panel2);
+    border:1px solid var(--line);border-radius:13px;padding:13px 15px;width:100%}
+  .presetcard:hover{border-color:var(--acc)}
+  .presetcard b{display:block}
+  .presetcard span{color:var(--mut);font-size:.88rem}
+  .presetcard .go{margin-left:auto;color:var(--acc);font-weight:800;flex:none}
+  .toast{position:fixed;left:50%;transform:translate(-50%,20px);bottom:calc(18px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    background:#0d1526;color:#e8f0ff;border:1px solid var(--acc);border-radius:12px;padding:11px 18px;
+    font-weight:650;opacity:0;pointer-events:none;transition:.25s;z-index:60;max-width:92vw;text-align:center}
+  .toast.on{opacity:1;transform:translate(-50%,0)}
+  .foot{color:var(--mut);font-size:.85rem;margin-top:18px;text-align:center}
+  @media (max-width:900px){
+    .grid{grid-template-columns:1fr}
+    .ch-list{max-height:none;overflow:visible}
+    .now h1{font-size:1.15rem}
+    select{max-width:100%}
+    .toolbar select{flex:1 1 150px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="toolbar">
+    <div class="search">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
+      <input id="q" type="search" placeholder="Buscar canal…" aria-label="Buscar canal" autocomplete="off">
+    </div>
+    <select id="groupSel" aria-label="Grupo de canales"><option value="">Todos los grupos</option></select>
+    <button class="btn" id="favBtn" aria-pressed="false" title="Solo favoritos">★ Favoritos</button>
+    <button class="btn" id="exportBtn" title="Descargar la vista actual como lista .m3u">⬇ Exportar</button>
+    <button class="btn primary" id="addBtn">＋ Añadir lista</button>
+  </div>
 
-      /* ---------- Cabecera ---------- */
-      .topbar {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 16px;
-        padding-bottom: 18px;
-        border-bottom: 2px solid var(--ink);
-        font-family: "IBM Plex Mono", ui-monospace, monospace;
-        font-size: 0.8rem;
-        font-weight: 600;
-        letter-spacing: 0.14em;
-        text-transform: uppercase;
-      }
-      .topbar .brand { display: inline-flex; align-items: center; gap: 10px; }
-      .topbar .dot {
-        width: 11px; height: 11px; border-radius: 50%;
-        background: var(--accent);
-        box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 22%, transparent);
-      }
-      .topbar .where { color: var(--ink-2); text-align: right; }
+  <div class="listsbar" id="listsBar" aria-label="Listas cargadas"></div>
 
-      .hero {
-        display: grid;
-        grid-template-columns: 1fr;
-        gap: 26px;
-        padding: 44px 0 38px;
-      }
-      h1 {
-        margin: 0;
-        font-size: clamp(3.1rem, 11.5vw, 7.2rem);
-        line-height: 0.92;
-        font-weight: 850;
-        font-stretch: 118%;
-        letter-spacing: -0.015em;
-        text-transform: uppercase;
-      }
-      h1 .line2 {
-        display: block;
-        color: transparent;
-        -webkit-text-stroke: 2.5px var(--ink);
-      }
-      h1 .reg {
-        font-size: 0.28em;
-        font-weight: 600;
-        vertical-align: super;
-        -webkit-text-stroke: 0;
-        color: var(--accent);
-        letter-spacing: 0;
-      }
-      .hero-side { align-self: end; max-width: 30em; }
-      .intro {
-        margin: 0;
-        font-size: 1.12rem;
-        line-height: 1.55;
-        color: var(--ink-2);
-      }
-      .intro strong { color: var(--ink); font-weight: 700; }
-      .checked {
-        display: inline-flex;
-        align-items: center;
-        gap: 9px;
-        margin-top: 20px;
-        padding: 9px 15px 9px 12px;
-        min-height: 40px;
-        border: 1.5px solid var(--ink);
-        border-radius: 999px;
-        background: var(--card);
-        font-family: "IBM Plex Mono", ui-monospace, monospace;
-        font-size: 0.8rem;
-        font-weight: 600;
-        letter-spacing: 0.02em;
-      }
-      .checked svg { flex: none; color: #14915f; }
-
-      /* ---------- Cinta ---------- */
-      .ticker {
-        overflow: hidden;
-        border-top: 1.5px solid var(--ink);
-        border-bottom: 1.5px solid var(--ink);
-        padding: 11px 0;
-        margin-bottom: 34px;
-        -webkit-mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent);
-        mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent);
-      }
-      .ticker-track {
-        display: flex;
-        width: max-content;
-        animation: ticker 42s linear infinite;
-        font-family: "IBM Plex Mono", ui-monospace, monospace;
-        font-size: 0.82rem;
-        font-weight: 600;
-        letter-spacing: 0.16em;
-        text-transform: uppercase;
-        white-space: nowrap;
-      }
-      .ticker-track span { padding-right: 14px; }
-      .ticker-track .sep { color: var(--accent); }
-      @keyframes ticker { to { transform: translateX(-50%); } }
-
-      /* ---------- Tarjetas ---------- */
-      .grid {
-        display: grid;
-        grid-template-columns: 1fr;
-        gap: 16px;
-      }
-      .card {
-        position: relative;
-        display: flex;
-        flex-direction: column;
-        gap: 14px;
-        min-height: 208px;
-        padding: 24px;
-        border-radius: 22px;
-        background: var(--card);
-        border: 1.5px solid var(--line);
-        color: inherit;
-        text-decoration: none;
-        overflow: hidden;
-        -webkit-tap-highlight-color: transparent;
-        transition: background-color 220ms ease, border-color 220ms ease, color 220ms ease, transform 220ms ease;
-      }
-      .card::after {
-        content: "";
-        position: absolute;
-        right: -46px;
-        bottom: -46px;
-        width: 150px;
-        height: 150px;
-        border-radius: 50%;
-        border: 1.5px solid color-mix(in srgb, var(--c) 35%, transparent);
-        transition: transform 320ms ease, border-color 220ms ease;
-        pointer-events: none;
-      }
-      .card:hover, .card:focus-visible {
-        background: var(--c);
-        border-color: var(--c);
-        color: #fff;
-        transform: translateY(-3px);
-        outline: none;
-      }
-      .card:hover::after, .card:focus-visible::after {
-        transform: scale(1.55);
-        border-color: rgba(255, 255, 255, 0.4);
-      }
-      .card:active { transform: translateY(0) scale(0.99); }
-
-      .card-top {
-        display: flex;
-        align-items: flex-start;
-        justify-content: space-between;
-        gap: 14px;
-      }
-      .meta {
-        font-family: "IBM Plex Mono", ui-monospace, monospace;
-        font-size: 0.76rem;
-        font-weight: 600;
-        letter-spacing: 0.16em;
-        text-transform: uppercase;
-        color: var(--ink-2);
-        transition: color 220ms ease;
-      }
-      .meta .num { color: var(--c); transition: color 220ms ease; }
-      .icon {
-        flex: none;
-        width: 60px;
-        height: 60px;
-        border-radius: 18px;
-        display: grid;
-        place-items: center;
-        color: #fff;
-        background: linear-gradient(140deg, var(--c1), var(--c2));
-        transition: background 220ms ease, color 220ms ease;
-      }
-      .icon svg { width: 32px; height: 32px; }
-      .card:hover .icon, .card:focus-visible .icon {
-        background: rgba(255, 255, 255, 0.18);
-      }
-      .name {
-        display: block;
-        margin-top: auto;
-        font-size: 1.65rem;
-        line-height: 1.08;
-        font-weight: 800;
-        font-stretch: 110%;
-        letter-spacing: -0.01em;
-      }
-      .desc {
-        display: block;
-        margin-top: 8px;
-        font-size: 1rem;
-        line-height: 1.5;
-        color: var(--ink-2);
-        max-width: 34em;
-        transition: color 220ms ease;
-      }
-      .card-foot {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 14px;
-        padding-top: 14px;
-        border-top: 1px solid var(--line);
-        transition: border-color 220ms ease;
-      }
-      .url {
-        font-family: "IBM Plex Mono", ui-monospace, monospace;
-        font-size: 0.85rem;
-        font-weight: 600;
-        color: var(--c);
-        overflow-wrap: anywhere;
-        transition: color 220ms ease;
-      }
-      .open {
-        flex: none;
-        display: inline-flex;
-        align-items: center;
-        gap: 8px;
-        min-height: 44px;
-        padding: 10px 18px;
-        border-radius: 999px;
-        background: var(--ink);
-        color: var(--bg);
-        font-size: 0.95rem;
-        font-weight: 700;
-        white-space: nowrap;
-        transition: background-color 220ms ease, color 220ms ease;
-      }
-      .open svg { width: 16px; height: 16px; transition: transform 220ms ease; }
-      .card:hover .open, .card:focus-visible .open { background: #fff; color: var(--c); }
-      .card:hover .open svg, .card:focus-visible .open svg { transform: translateX(3px); }
-      .card:hover .meta, .card:focus-visible .meta,
-      .card:hover .meta .num, .card:focus-visible .meta .num { color: rgba(255, 255, 255, 0.85); }
-      .card:hover .desc, .card:focus-visible .desc { color: rgba(255, 255, 255, 0.92); }
-      .card:hover .url, .card:focus-visible .url { color: #fff; }
-      .card:hover .card-foot, .card:focus-visible .card-foot { border-top-color: rgba(255, 255, 255, 0.35); }
-
-      footer {
-        display: flex;
-        flex-wrap: wrap;
-        justify-content: space-between;
-        gap: 8px 20px;
-        margin-top: 36px;
-        padding-top: 18px;
-        border-top: 2px solid var(--ink);
-        font-family: "IBM Plex Mono", ui-monospace, monospace;
-        font-size: 0.8rem;
-        font-weight: 500;
-        letter-spacing: 0.08em;
-        text-transform: uppercase;
-        color: var(--ink-2);
-      }
-
-
-      .credit {
-        margin: 22px 0 0;
-        text-align: center;
-        font-size: 0.78rem;
-        color: var(--ink-2);
-      }
-
-
-      .categorias{position:sticky;top:0;z-index:20;margin:0 0 18px;padding:12px 0;background:color-mix(in srgb,var(--bg,#fff) 92%,transparent);backdrop-filter:blur(10px)}
-      .categorias .botonera{display:flex;gap:9px;overflow-x:auto;padding:2px 2px 8px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
-      .categorias .botonera::-webkit-scrollbar{display:none}
-      .cat-btn{flex:0 0 auto;border:2px solid var(--ink,#111);background:transparent;color:var(--ink,#111);border-radius:999px;padding:10px 16px;font:inherit;font-weight:700;cursor:pointer;min-height:44px}
-      .cat-btn small{opacity:.65;font-weight:600;margin-left:5px}
-      .cat-btn[aria-pressed="true"]{background:var(--ink,#111);color:var(--bg,#fff)}
-      .cat-btn:focus-visible{outline:3px solid #f59e0b;outline-offset:2px}
-      .cat-estado{margin:2px 2px 0;font-size:.86rem;color:var(--ink-2,#555)}
-      .card[hidden]{display:none!important}
-      @media (min-width: 760px) {
-        main { padding: 36px 36px 60px; }
-        .hero { grid-template-columns: minmax(0, 1.9fr) minmax(0, 1fr); gap: 40px; padding: 60px 0 48px; }
-        h1 { font-size: clamp(3.2rem, 7vw, 6.1rem); white-space: nowrap; }
-        .grid { grid-template-columns: 1fr 1fr; gap: 20px; }
-        .card.wide { grid-column: 1 / -1; min-height: 196px; }
-        .card.wide .name { font-size: 2rem; }
-      }
-      @media (max-width: 460px) {
-        main { padding: 20px 16px 40px; }
-        .hero { padding: 34px 0 30px; }
-        h1 .line2 { -webkit-text-stroke-width: 1.8px; }
-        .card { min-height: 196px; padding: 20px; }
-        .icon { width: 52px; height: 52px; border-radius: 15px; }
-        .icon svg { width: 28px; height: 28px; }
-        .name { font-size: 1.45rem; }
-        .open { padding: 10px 14px; }
-        .topbar .where { display: none; }
-      }
-      @media (prefers-reduced-motion: reduce) {
-        .ticker-track { animation: none; }
-        .card, .card::after, .open svg { transition: none; }
-        .card:hover, .card:focus-visible, .card:active { transform: none; }
-        .card:hover::after, .card:focus-visible::after { transform: none; }
-      }
-    </style>
-  </head>
-  <body>
-    <main>
-      <div class="topbar">
-        <span class="brand"><span class="dot" aria-hidden="true"></span>panchomira.es</span>
-        <span class="where">Radio · Audio · Tecnología · Cultura</span>
+  <main class="grid">
+    <section class="stage" aria-label="Reproductor">
+      <div class="videowrap" id="videoWrap">
+        <video id="video" playsinline preload="metadata"></video>
+        <div class="bug">
+          <span class="livebadge" id="liveBadge"><i></i>EN DIRECTO</span>
+          <span class="statebadge" id="stateBadge">Elige un canal</span>
+        </div>
+        <div class="spinner" id="spinner"><i></i></div>
+        <button class="bigplay" id="bigPlay">
+          <span class="disc"><svg width="34" height="34" viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M7 4.5v15l13-7.5z"/></svg></span>
+          <b id="bigPlayTitle">Reproductor IPTV</b>
+          <span id="bigPlaySub">Cargando la lista de España… o añade la tuya con «Añadir lista».</span>
+        </button>
       </div>
 
-      <header class="hero">
-        <h1>Utilidades<span class="line2">WebApp<span class="reg">®</span></span></h1>
-        <div class="hero-side">
-          <p class="intro"><strong>Veinticinco herramientas en un solo sitio.</strong> Toca una tarjeta para abrir la app; todas están publicadas y funcionando.</p>
-          <span class="checked">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="currentColor" opacity="0.15"/><path d="m8 12.5 2.6 2.6L16 9.5" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
-            <span>Enlaces comprobados el <time id="fecha-comprobacion">28 de diciembre de 2026</time></span>
-          </span>
+      <div class="controls" aria-label="Controles de reproducción">
+        <button class="ctl" id="prevBtn" title="Canal anterior (↑)" aria-label="Canal anterior">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 5h2.4v14H6zM19 5v14L9.5 12z"/></svg></button>
+        <button class="ctl main" id="playBtn" title="Reproducir / pausa (espacio)" aria-label="Reproducir o pausar">
+          <svg id="playIco" width="26" height="26" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15l13-7.5z"/></svg></button>
+        <button class="ctl" id="nextBtn" title="Canal siguiente (↓)" aria-label="Canal siguiente">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M15.6 5H18v14h-2.4zM5 5v14l9.5-7z"/></svg></button>
+        <div class="vol">
+          <button id="muteBtn" style="border:0;background:none;padding:6px" title="Silenciar (M)" aria-label="Silenciar">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4 9v6h4l6 5V4L8 9H4z"/><path id="volWaves" d="M16.5 8.6a4.6 4.6 0 0 1 0 6.8M19 6a8 8 0 0 1 0 12" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg>
+          </button>
+          <input type="range" id="vol" min="0" max="1" step="0.01" value="1" aria-label="Volumen">
         </div>
-      </header>
+        <button class="btn" id="skipBtn" aria-pressed="false" title="Si un canal falla, pasar solo al siguiente">Saltar si falla</button>
+        <button class="ctl" id="pipBtn" title="Ventana flotante (PiP)" aria-label="Ventana flotante">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><rect x="12" y="12" width="7" height="5" rx="1" fill="currentColor" stroke="none"/></svg></button>
+        <button class="ctl" id="fsBtn" title="Pantalla completa (F)" aria-label="Pantalla completa">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+      </div>
 
-      <div class="ticker" aria-hidden="true">
-        <div class="ticker-track">
-          <span>TV en directo</span><span class="sep">✦</span><span>PM Quantum Audio</span><span class="sep">✦</span><span>PM Quantum Lite</span><span class="sep">✦</span><span>OndaStudio</span><span class="sep">✦</span><span>Convertidor de audio</span><span class="sep">✦</span><span>Herramientas de audio</span><span class="sep">✦</span><span>AudioClean Studio</span><span class="sep">✦</span><span>Mezclador automático Dugan</span><span class="sep">✦</span><span>Compresor sidechain</span><span class="sep">✦</span><span>ReVoxMix</span><span class="sep">✦</span><span>RadioMix</span><span class="sep">✦</span><span>RNE Radio</span><span class="sep">✦</span><span>Cambia mi voz</span><span class="sep">✦</span><span>Comparador de códecs</span><span class="sep">✦</span><span>Eliminador de silencios</span><span class="sep">✦</span><span>Audio espacial 3D</span><span class="sep">✦</span><span>Transcriptor de crónicas</span><span class="sep">✦</span><span>Prueba de audio</span><span class="sep">✦</span><span>Calculadora de bitrate</span><span class="sep">✦</span><span>Teleprompter</span><span class="sep">✦</span><span>Envío de archivos P2P</span><span class="sep">✦</span><span>Compresor total</span><span class="sep">✦</span><span>Conversor de listas IPTV</span><span class="sep">✦</span><span>Reproductor IPTV</span><span class="sep">✦</span><span>Agenda de Alicante</span><span class="sep">✦</span>
-          <span>TV en directo</span><span class="sep">✦</span><span>PM Quantum Audio</span><span class="sep">✦</span><span>PM Quantum Lite</span><span class="sep">✦</span><span>OndaStudio</span><span class="sep">✦</span><span>Convertidor de audio</span><span class="sep">✦</span><span>Herramientas de audio</span><span class="sep">✦</span><span>AudioClean Studio</span><span class="sep">✦</span><span>Mezclador automático Dugan</span><span class="sep">✦</span><span>Compresor sidechain</span><span class="sep">✦</span><span>ReVoxMix</span><span class="sep">✦</span><span>RadioMix</span><span class="sep">✦</span><span>RNE Radio</span><span class="sep">✦</span><span>Cambia mi voz</span><span class="sep">✦</span><span>Comparador de códecs</span><span class="sep">✦</span><span>Eliminador de silencios</span><span class="sep">✦</span><span>Audio espacial 3D</span><span class="sep">✦</span><span>Transcriptor de crónicas</span><span class="sep">✦</span><span>Prueba de audio</span><span class="sep">✦</span><span>Calculadora de bitrate</span><span class="sep">✦</span><span>Teleprompter</span><span class="sep">✦</span><span>Envío de archivos P2P</span><span class="sep">✦</span><span>Compresor total</span><span class="sep">✦</span><span>Conversor de listas IPTV</span><span class="sep">✦</span><span>Reproductor IPTV</span><span class="sep">✦</span><span>Agenda de Alicante</span><span class="sep">✦</span>
+      <div class="seekrow" id="seekRow">
+        <span id="tCur">0:00</span>
+        <input type="range" id="seek" min="0" max="1000" value="0" aria-label="Posición">
+        <span id="tDur">0:00</span>
+        <button class="btn mini" id="liveBtn">Ir al directo</button>
+      </div>
+
+      <div class="errbox" id="errBox" role="alert">
+        <b id="errTitle">Este canal no responde</b>
+        <p id="errText"></p>
+        <div class="row">
+          <button class="btn mini" id="retryBtn">Reintentar</button>
+          <button class="btn mini" id="errNextBtn">Probar el siguiente</button>
+          <button class="btn mini" id="errCopyBtn">Copiar la URL</button>
         </div>
       </div>
 
-      <nav class="categorias" aria-label="Categorías de herramientas">
-        <div class="botonera" role="group" aria-label="Filtrar por categoría">
-          <button type="button" class="cat-btn" data-filtro="todas" aria-pressed="true">Todas<small>25</small></button>
-          <button type="button" class="cat-btn" data-filtro="estudio" aria-pressed="false">01 · Estudio de audio<small>4</small></button>
-          <button type="button" class="cat-btn" data-filtro="radio" aria-pressed="false">02 · Radio y emisión<small>5</small></button>
-          <button type="button" class="cat-btn" data-filtro="produccion" aria-pressed="false">03 · Producción y locución<small>5</small></button>
-          <button type="button" class="cat-btn" data-filtro="tecnicas" aria-pressed="false">04 · Herramientas técnicas<small>6</small></button>
-          <button type="button" class="cat-btn" data-filtro="tv" aria-pressed="false">05 · Televisión y multimedia<small>4</small></button>
-          <button type="button" class="cat-btn" data-filtro="cultura" aria-pressed="false">06 · Cultura y Alicante<small>1</small></button>
+      <div class="now">
+        <h1 id="nowName">Sin canal</h1>
+        <div class="sub" id="nowSub">Pulsa un canal de la lista para verlo aquí.</div>
+        <div class="epgnow" id="epgNow"></div>
+        <div class="urlrow" id="urlRow" hidden>
+          <code id="nowUrl"></code>
+          <button class="btn mini" id="copyBtn">Copiar</button>
+          <button class="btn mini" id="favNowBtn" aria-pressed="false">☆ Favorito</button>
         </div>
-        <p class="cat-estado" id="cat-estado" aria-live="polite">Mostrando las 25 herramientas</p>
-      </nav>
+        <div class="trackrow">
+          <label>Calidad<select id="qualitySel"><option value="-1">Automática</option></select></label>
+          <label>Audio<select id="audioSel"><option value="-1">Por defecto</option></select></label>
+          <label>Subtítulos<select id="subsSel"><option value="-1">Desactivados</option></select></label>
+        </div>
+        <div class="stats" id="stats"></div>
+      </div>
+    </section>
 
-      <div class="grid">
-        <a class="card wide" style="--c:#3730a3;--c1:#0f1035;--c2:#0891b2" data-cat="tv" href="https://tv.panchomira.es/" target="_blank" rel="noopener">
-          <span class="card-top">
-            <span class="meta"><span class="num">01</span> — Televisión · Guía EPG</span>
-            <span class="icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m8 3 4 4 4-4"/><rect x="3" y="7" width="18" height="13" rx="2.5"/><path d="m10.2 10.8 4.6 2.7-4.6 2.7Z" fill="#7dd3fc" stroke="none"/></svg>
-            </span>
-          </span>
-          <span class="name">TV en directo</span>
-          <span class="desc">651 canales con guía EPG, por grupos y con favoritos</span>
-          <span class="card-foot">
-            <span class="url">tv.panchomira.es</span>
-            <span class="open">Abrir<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
-          </span>
-        </a>
+    <aside class="channels" aria-label="Canales">
+      <div class="ch-head">
+        <div class="seg" role="group" aria-label="Vista">
+          <button id="viewAll" aria-pressed="true">Canales</button>
+          <button id="viewFav" aria-pressed="false">★ Favoritos</button>
+          <button id="viewRecent" aria-pressed="false">Recientes</button>
+        </div>
+        <select id="sortSel" aria-label="Orden" style="min-height:2.25rem">
+          <option value="orig">Orden de la lista</option>
+          <option value="az">A–Z</option>
+        </select>
+        <span class="ch-count" id="chCount"></span>
+      </div>
+      <div class="ch-list" id="chList"></div>
+    </aside>
+  </main>
 
-        <a class="card" style="--c:#1f2937;--c1:#030712;--c2:#16a34a" data-cat="radio" href="https://quantum.panchomira.es/" target="_blank" rel="noopener">
-          <span class="card-top">
-            <span class="meta"><span class="num">02</span> — Audio · Transmisión IP</span>
-            <span class="icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="4.5" cy="12" r="2.3"/><circle cx="19.5" cy="12" r="2.3"/><path d="M8.5 8.5h6M12.5 5.8 15.2 8.5l-2.7 2.7M15.5 15.5h-6M11.5 12.8 8.8 15.5l2.7 2.7"/></svg>
-            </span>
-          </span>
-          <span class="name">PM Quantum Audio</span>
-          <span class="desc">Audio IP bidireccional entre dos estudios, full duplex y coste cero.</span>
-          <span class="card-foot">
-            <span class="url">quantum.panchomira.es</span>
-            <span class="open">Abrir<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
-          </span>
-        </a>
+  <p class="foot">Listas libres de iptv-org y las que tú añadas (URL, archivo, texto o Xtream). Todo se reproduce en tu dispositivo; las listas y favoritos viven solo en esta sesión.</p>
+</div>
 
-        <a class="card" style="--c:#15803d;--c1:#052e16;--c2:#22c55e" data-cat="radio" href="https://quantumlite.panchomira.es/" target="_blank" rel="noopener">
-          <span class="card-top"><span class="meta"><span class="num">03</span> — Audio · Transmisión IP</span><span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="4.5" cy="12" r="2.3"/><circle cx="19.5" cy="12" r="2.3"/><path d="M8.5 8.5h6M15.5 15.5h-6"/></svg></span></span>
-          <span class="name">PM Quantum Lite</span>
-          <span class="desc">Quantum en una sola pantalla: micro, retorno y cartucheras.</span>
-          <span class="card-foot"><span class="url">quantumlite.panchomira.es</span><span class="open">Abrir<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></span>
-        </a>
+<dialog id="addDlg" aria-label="Añadir lista">
+  <div class="dlg-head">
+    <h2>Añadir lista</h2>
+    <button class="ctl" id="dlgClose" aria-label="Cerrar" style="width:42px;height:42px">✕</button>
+  </div>
+  <div class="dlg-body">
+    <div class="tabs" id="tabs">
+      <button data-tab="libres" aria-pressed="true">Listas libres</button>
+      <button data-tab="url" aria-pressed="false">Por URL</button>
+      <button data-tab="file" aria-pressed="false">Archivo</button>
+      <button data-tab="paste" aria-pressed="false">Pegar texto</button>
+      <button data-tab="xtream" aria-pressed="false">Xtream</button>
+      <button data-tab="single" aria-pressed="false">Canal suelto</button>
+    </div>
 
-        <a class="card" style="--c:#0b6e63;--c1:#062a30;--c2:#14b8a6" data-cat="produccion" href="https://revoxstudio.panchomira.es/" target="_blank" rel="noopener">
-          <span class="card-top">
-            <span class="meta"><span class="num">04</span> — Audio · Crónicas</span>
-            <span class="icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 12c2-4.5 4-4.5 6 0s4 4.5 6 0 4-4.5 7 0"/><circle cx="19.5" cy="5" r="2.2" fill="#ff5a4e" stroke="none"/></svg>
-            </span>
-          </span>
-          <span class="name">OndaStudio</span>
-          <span class="desc">Editor de audio para crónicas: graba, corta, monta con cartucheras y exporta.</span>
-          <span class="card-foot">
-            <span class="url">revoxstudio.panchomira.es</span>
-            <span class="open">Abrir<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
-          </span>
-        </a>
+    <section data-pane="libres">
+      <p class="hint">Canales en abierto recopilados por el proyecto iptv-org. Se cargan al momento, sin descargar nada.</p>
+      <div class="presetgrid" id="presetGrid"></div>
+    </section>
 
-        <a class="card" style="--c:#1d4ed8;--c1:#0a2a6b;--c2:#2563eb" data-cat="tecnicas" href="https://convertidor.panchomira.es/" target="_blank" rel="noopener">
-          <span class="card-top">
-            <span class="meta"><span class="num">05</span> — Audio · Conversión</span>
-            <span class="icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7.5h11M12 4l3.5 3.5L12 11M20 16.5H9M12 13l-3.5 3.5L12 20"/></svg>
-            </span>
-          </span>
-          <span class="name">Convertidor de audio</span>
-          <span class="desc">Convierte audio y extrae el sonido de vídeos entre 12 formatos, en tu propio dispositivo.</span>
-          <span class="card-foot">
-            <span class="url">convertidor.panchomira.es</span>
-            <span class="open">Abrir<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
-          </span>
-        </a>
+    <section data-pane="url" hidden>
+      <div class="field"><label for="urlName">Nombre (opcional)</label>
+        <input id="urlName" placeholder="Mi lista"></div>
+      <div class="field"><label for="urlInput">URL de la lista .m3u / .m3u8</label>
+        <input id="urlInput" inputmode="url" placeholder="https://ejemplo.com/lista.m3u"></div>
+      <p class="hint">Si el servidor de la lista bloquea la lectura desde el navegador (CORS), descárgala y súbela como archivo, o pega su contenido.</p>
+      <button class="btn primary" id="urlGo" style="width:100%;justify-content:center">Cargar lista</button>
+    </section>
 
-        <a class="card" style="--c:#b5179e;--c1:#4a0e4e;--c2:#e0218a" data-cat="tecnicas" href="https://herramientas.panchomira.es/" target="_blank" rel="noopener">
-          <span class="card-top">
-            <span class="meta"><span class="num">06</span> — Audio · Utilidades</span>
-            <span class="icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 18a9 9 0 1 1 16 0"/><path d="M12 18l4.2-5.2"/><circle cx="12" cy="18" r="1.6" fill="currentColor" stroke="none"/><path d="M6.2 10.5l1.4 1M17.8 10.5l-1.4 1M12 6.8v1.6"/></svg>
-            </span>
-          </span>
-          <span class="name">Herramientas de audio</span>
-          <span class="desc">Medidor de decibelios, test de audición y utilidades de audio en tu navegador.</span>
-          <span class="card-foot">
-            <span class="url">herramientas.panchomira.es</span>
-            <span class="open">Abrir<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
-          </span>
-        </a>
+    <section data-pane="file" hidden>
+      <p class="hint">Elige uno o varios archivos .m3u, .m3u8 o .txt de tu dispositivo. No salen de él.</p>
+      <div class="field"><input type="file" id="fileInput" accept=".m3u,.m3u8,.txt,text/plain" multiple></div>
+    </section>
 
-        <a class="card" style="--c:#0f7a55;--c1:#06392a;--c2:#17a97c" data-cat="estudio" href="https://audioclean.panchomira.es/" target="_blank" rel="noopener">
-          <span class="card-top">
-            <span class="meta"><span class="num">07</span> — Audio · Restauración</span>
-            <span class="icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 10v4M8 7v10M12 4.5v15M16 8v8M20 10.5v3"/></svg>
-            </span>
-          </span>
-          <span class="name">AudioClean Studio</span>
-          <span class="desc">Limpia y restaura audio y voz en local, en tu propio dispositivo.</span>
-          <span class="card-foot">
-            <span class="url">audioclean.panchomira.es</span>
-            <span class="open">Abrir<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
-          </span>
-        </a>
+    <section data-pane="paste" hidden>
+      <div class="field"><label for="pasteName">Nombre (opcional)</label>
+        <input id="pasteName" placeholder="Lista pegada"></div>
+      <div class="field"><label for="pasteText">Contenido de la lista</label>
+        <textarea id="pasteText" placeholder="#EXTM3U&#10;#EXTINF:-1 group-title=&quot;Generalistas&quot;,La 1&#10;https://…/la1.m3u8"></textarea></div>
+      <button class="btn primary" id="pasteGo" style="width:100%;justify-content:center">Cargar texto pegado</button>
+    </section>
 
-        <a class="card" style="--c:#0f766e;--c1:#042f2e;--c2:#f59e0b" data-cat="estudio" href="https://dugan.panchomira.es/" target="_blank" rel="noopener">
-          <span class="card-top"><span class="meta"><span class="num">08</span> — Audio · Mezcla automática</span><span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M5 4v16M12 4v16M19 4v16"/><rect x="2.8" y="8" width="4.4" height="3" rx="1" fill="currentColor" stroke="none"/><rect x="9.8" y="13" width="4.4" height="3" rx="1" fill="currentColor" stroke="none"/><rect x="16.8" y="10" width="4.4" height="3" rx="1" fill="currentColor" stroke="none"/></svg></span></span>
-          <span class="name">Mezclador automático Dugan</span>
-          <span class="desc">Reparte la ganancia entre 2 a 4 micros y quita la fuga entre ellos.</span>
-          <span class="card-foot"><span class="url">dugan.panchomira.es</span><span class="open">Abrir<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></span>
-        </a>
+    <section data-pane="xtream" hidden>
+      <p class="hint">Construye la URL M3U de tu cuenta Xtream Codes y la carga. Tus datos se quedan en esta sesión, no se guardan ni se envían a ningún sitio salvo a tu propio servidor.</p>
+      <div class="field"><label for="xtServer">Servidor</label>
+        <input id="xtServer" inputmode="url" placeholder="http://servidor.com:8080"></div>
+      <div class="field"><label for="xtUser">Usuario</label><input id="xtUser" autocomplete="off"></div>
+      <div class="field"><label for="xtPass">Contraseña</label><input id="xtPass" type="password" autocomplete="off"></div>
+      <button class="btn primary" id="xtGo" style="width:100%;justify-content:center">Conectar y cargar</button>
+    </section>
 
-        <a class="card" style="--c:#ea580c;--c1:#431407;--c2:#facc15" data-cat="estudio" href="https://sidechain.panchomira.es/" target="_blank" rel="noopener">
-          <span class="card-top"><span class="meta"><span class="num">09</span> — Audio · Ducking</span><span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 15c3 0 3-7 6-7s3 7 6 7 3-7 6-7"/><path d="M3 20h18" stroke="#fde68a"/></svg></span></span>
-          <span class="name">Compresor sidechain</span>
-          <span class="desc">La voz agacha la música sola: ducking de radio y pumping en directo.</span>
-          <span class="card-foot"><span class="url">sidechain.panchomira.es</span><span class="open">Abrir<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></span>
-        </a>
+    <section data-pane="single" hidden>
+      <div class="field"><label for="singleName">Nombre del canal</label>
+        <input id="singleName" placeholder="Newsmax"></div>
+      <div class="field"><label for="singleUrl">URL del directo (.m3u8, .mp4…)</label>
+        <input id="singleUrl" inputmode="url" placeholder="https://…/index.m3u8"></div>
+      <div class="field"><label for="singleGroup">Grupo (opcional)</label>
+        <input id="singleGroup" placeholder="Sueltos"></div>
+      <button class="btn primary" id="singleGo" style="width:100%;justify-content:center">Añadir y reproducir</button>
+    </section>
+  </div>
+</dialog>
 
-        <a class="card" style="--c:#6a3df0;--c1:#2a1a5e;--c2:#7c4dff" data-cat="radio" href="https://revoxmix.panchomira.es/" target="_blank" rel="noopener">
-          <span class="card-top">
-            <span class="meta"><span class="num">10</span> — Radio · Alicante</span>
-            <span class="icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M12 21v-8"/><circle cx="12" cy="10" r="1.6" fill="currentColor" stroke="none"/><path d="M8.6 6.6a4.8 4.8 0 0 0 0 6.8M15.4 6.6a4.8 4.8 0 0 1 0 6.8M6 4a8.5 8.5 0 0 0 0 12M18 4a8.5 8.5 0 0 1 0 12"/></svg>
-            </span>
-          </span>
-          <span class="name">ReVoxMix</span>
-          <span class="desc">Radio online de la provincia de Alicante.</span>
-          <span class="card-foot">
-            <span class="url">revoxmix.panchomira.es</span>
-            <span class="open">Abrir<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
-          </span>
-        </a>
+<div class="toast" id="toast" role="status"></div>
+<script>
+"use strict";
+var $ = function(id){ return document.getElementById(id); };
+var video = $("video");
 
-        <a class="card" style="--c:#0b7c8c;--c1:#0b2a4a;--c2:#0e9aa7" data-cat="radio" href="https://radiomix.panchomira.es/" target="_blank" rel="noopener">
-          <span class="card-top">
-            <span class="meta"><span class="num">11</span> — Mezcla de emisoras</span>
-            <span class="icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M5 4v16M12 4v16M19 4v16"/><rect x="2.8" y="13" width="4.4" height="3" rx="1" fill="currentColor" stroke="none"/><rect x="9.8" y="7" width="4.4" height="3" rx="1" fill="currentColor" stroke="none"/><rect x="16.8" y="10.5" width="4.4" height="3" rx="1" fill="currentColor" stroke="none"/></svg>
-            </span>
-          </span>
-          <span class="name">RadioMix</span>
-          <span class="desc">Mezclador de emisoras de audio optimizado para iPad y PC.</span>
-          <span class="card-foot">
-            <span class="url">radiomix.panchomira.es</span>
-            <span class="open">Abrir<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
-          </span>
-        </a>
+var PRESETS = [
+  { name:"España", desc:"318 canales en abierto de España (iptv-org)", url:"https://iptv-org.github.io/iptv/countries/es.m3u" },
+  { name:"En español", desc:"Canales en castellano de todo el mundo", url:"https://iptv-org.github.io/iptv/languages/spa.m3u" },
+  { name:"Noticias", desc:"Canales de noticias internacionales", url:"https://iptv-org.github.io/iptv/categories/news.m3u" },
+  { name:"Deportes", desc:"Canales deportivos en abierto", url:"https://iptv-org.github.io/iptv/categories/sports.m3u" },
+  { name:"Música", desc:"Canales musicales en abierto", url:"https://iptv-org.github.io/iptv/categories/music.m3u" },
+  { name:"Mundo entero", desc:"La lista completa de iptv-org (miles de canales)", url:"https://iptv-org.github.io/iptv/index.m3u" }
+];
+var NEWSMAX = { name:"Newsmax", url:"https://n1ottesorkatv.akamaized.net/hls/live/2113795/Live_1/index.m3u8", group:"Noticias" };
+/* Lista de España integrada (iptv-org, 28-12-2026): abre al instante aunque la red falle;
+   al arrancar se intenta refrescar desde iptv-org y, si llega, sustituye a esta copia. */
+var EMBEDDED_ES = {"epg":"https://epg.kanya.io/us/guide.xml.gz","ch":[["3Cat Cameres del temps (1080p)","Public;Weather","https://directes-tv-int.3catdirectes.cat/live-content/beauties-hls/master.m3u8","https://i.imgur.com/zXy2kbe.png","3CatCameresdeltemps.es@SD"],["3Cat Exclusiu 1 (1080p) [Geo-blocked]","News;Public","https://directes-tv-cat.3catdirectes.cat/live-content/oca1-hls/master.m3u8","https://i.imgur.com/YQvLPT1.png","3CatExclusiu1.es@SD"],["3Cat Exclusiu 2 (1080p) [Geo-blocked]","News;Public","https://directes-tv-cat.3catdirectes.cat/live-content/oca2-hls/master.m3u8","https://i.imgur.com/YQvLPT1.png","3CatExclusiu2.es@SD"],["3Cat Exclusiu 3 (1080p) [Geo-blocked]","News;Public","https://directes-tv-cat.3catdirectes.cat/live-content/oca3-hls/master.m3u8","https://i.imgur.com/YQvLPT1.png","3CatExclusiu3.es@SD"],["3Cat Plats bruts (1080p)","Classic;Comedy;Public;Series","https://fast-tailor.3catdirectes.cat/v1/channel/ccma-channel2/hls.m3u8","https://i.imgur.com/49ZENis.png","3CatPlatsbruts.es@SD"],["3CatInfo (1080p)","News;Public","https://directes-tv-int.3catdirectes.cat/live-content/canal324-hls/master.m3u8","https://upload.wikimedia.org/wikipedia/commons/thumb/6/69/3CatInfo_logo.svg/960px-3CatInfo_logo.svg.png","3CatInfo.es@SD"],["7TV","General","https://especial7tv.gestec-video.com/hls/regional.m3u8","https://i.imgur.com/rnzMR9R.png","7TV.es@Andalucia"],["7TV Bahia","General","https://streaming004.gestec-video.com/hls/7TVCADIZ.m3u8","https://i.imgur.com/rnzMR9R.png","7TV.es@Bahia"],["7TV Cordoba","General","https://streaming004.gestec-video.com/hls/7TVCORDOBA.m3u8","https://i.imgur.com/rnzMR9R.png","7TV.es@Cordoba"],["7TV Costa Noroeste","General","https://streaming004.gestec-video.com/hls/7TVROTA.m3u8","https://i.imgur.com/rnzMR9R.png","7TV.es@CostaNoroeste"],["7TV Jaen","General","https://streaming004.gestec-video.com/hls/7TVJAEN.m3u8","https://i.imgur.com/rnzMR9R.png","7TV.es@Jaen"],["7TV Jerez","General","https://streaming004.gestec-video.com/hls/7TVJEREZ.m3u8","https://i.imgur.com/rnzMR9R.png","7TV.es@Jerez"],["7TV Malaga","General","https://streaming004.gestec-video.com/hls/7TVMALAGA.m3u8","https://i.imgur.com/rnzMR9R.png","7TV.es@Malaga"],["7TV Sevilla","General","https://especial7tv.gestec-video.com/hls/7TVSEVILLA.m3u8","https://i.imgur.com/rnzMR9R.png","7TV.es@Sevilla"],["7TV Sierra","General","https://streaming004.gestec-video.com/hls/7TVARCOS.m3u8","https://i.imgur.com/rnzMR9R.png","7TV.es@Sierra"],["8 La Marina TV (576p)","General","https://streaming005.gestec-video.com/hls/canal24.m3u8","https://i.imgur.com/BTJvvBK.png","8LaMarinaTV.es@SD"],["8 TV Cadiz (1080p) [Not 24/7]","General","https://s.emisoras.tv:8081/sierradecadiz/index.m3u8","https://i.imgur.com/WGh5ULv.png","8TVCadiz.es@SD"],["9 la Loma TV (1080p) [Geo-blocked]","General","https://9laloma.tv/live.m3u8","https://i.imgur.com/WQP3el2.png","9laLomaTV.es@SD"],["12tv Alicante (1080p)","General","https://cloud.streamingconnect.tv/hls/12tv/12tv2.m3u8","https://i.imgur.com/VSTgXsh.png","12tvAlicante.es@SD"],["24 Horas (Spain) (720p)","News;Public","https://rtvelivestream.rtve.es/rtvesec/24h/24h_main_dvr.m3u8","https://i.ibb.co/21sXZ3GT/24h.png","24Horas.es@SD"],["24 Horas Canarias (1080p)","News;Public","http://185.47.212.25:8080/24h_HD/index.m3u8","https://i.ibb.co/21sXZ3GT/24h.png","24HorasCanarias.es@SD"],["24 Horas Catalunya (720p)","News;Public","https://rtvelivestream.rtve.es/rtvesec/cat/24h_cat_main_dvr.m3u8","https://i.ibb.co/21sXZ3GT/24h.png","24HorasCatalunya.es@SD"],["28 Kanala Tolosa","General","https://streaming.28kanala.eus/hls/z.m3u8","https://i.imgur.com/DyvK28q.png","28KanalaTolosa.es@SD"],["101tv Antequera (720p) [Geo-blocked]","General","https://liveingesta318.cdnmedia.tv/101weblive/smil:antequera.smil/playlist.m3u8","https://i.imgur.com/GzI3RC4.png","101tvAntequera.es@SD"],["101tv Cadiz (720p) [Geo-blocked]","General","https://liveingesta318.cdnmedia.tv/101weblive/smil:CADIZ.smil/playlist.m3u8","https://i.imgur.com/GzI3RC4.png","101tvCadiz.es@SD"],["101tv Malaga (720p) [Geo-blocked]","News","https://liveingesta318.cdnmedia.tv/101televisionlive/smil:malagaott.smil/playlist.m3u8","https://i.imgur.com/GzI3RC4.png","101tvMalaga.es@SD"],["101tv Sevilla (720p) [Geo-blocked]","General","https://liveingesta318.cdnmedia.tv/101televisionlive/smil:sevillaott.smil/playlist.m3u8","https://i.imgur.com/GzI3RC4.png","101tvSevilla.es@SD"],["A Nove TV","General","https://cloud.streamingconnect.tv/hls/anove/anove.m3u8","https://i.ibb.co/JKpTCwP/LOGO-TV-SOMBRA.png","ANoveTV.es@SD"],["A Punt (720p)","General;Public","https://fastly.live.brightcove.com/1846756479408303045/eu-central-1/6057955885001/eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJob3N0IjoiZWFxNWh4LmVncmVzcy53YzQ3bTEiLCJhY2NvdW50X2lkIjoiNjA1Nzk1NTg4NTAwMSIsImVobiI6ImZhc3RseS5saXZlLmJyaWdodGNvdmUuY29tIiwiaXNzIjoiYmxpdmUtcGxheWJhY2stc291cmNlLWFwaSIsInN1YiI6InBhdGhtYXB0b2tlbiIsImF1ZCI6WyI2MDU3OTU1ODg1MDAxIl0sImp0aSI6IjE4NDY3NTY0Nzk0MDgzMDMwNDUifQ.o6wb_VA-TVxl3ERgr7FKLlaTjY7smErmsf73QAydySE/playlist-hls-dvr.m3u8","https://upload.wikimedia.org/wikipedia/commons/thumb/8/82/Logotip_d%27%C3%80_Punt_%282017-%29.svg/960px-Logotip_d%27%C3%80_Punt_%282017-%29.svg.png","APunt.es@SD"],["Activa TV (720p)","Music","https://streamtv.mediasector.es/hls/activatv/index.m3u8","https://i.imgur.com/VCUZKiw.png","ActivaTV.es@SD"],["Actualidad 360","News","https://jmp2.uk/plu-67517fae5534bb0008187997.m3u8","https://i.imgur.com/3YeTu0n.png","Actualidad360.es@SD"],["Afortunadas TV (720p)","General","https://cloudvideo.servers10.com:8081/8108/index.m3u8","https://i.imgur.com/geVZYUA.png","AfortunadasTV.es@SD"],["Ahora TV Tenerife","General","https://tv.mediacp.eu/hls/ahoratv/ahoratv.m3u8","https://i.imgur.com/pJjzVb2.png","AhoraTVTenerife.es@SD"],["Alacanti TV (576p) [Not 24/7]","General","https://streaming01.gestec-video.com/hls/artequatreAlacanti.m3u8","https://i.imgur.com/pcWU6e1.png","AlacantiTV.es@SD"],["Alcarria TV (576p) [Not 24/7]","General","http://217.182.77.27/live/alcarriatv-livestream.m3u8","https://i.imgur.com/pzJAYan.png","AlcarriaTV.es@SD"],["Almeria 24h TV (1080p)","News","https://broadcast1.radioponiente.org/almeria24h_aac/index.m3u8","https://i.imgur.com/GFjWtrV.png","Almeria24hTV.es@SD"],["Ana y los 7","Series","https://jmp2.uk/plu-5f1acce7f17797000718f9be.m3u8","https://i.imgur.com/X5g6gXS.png","Anaylos7.us@Spain"],["Angel TV Spanish (720p)","Religious","https://janya-digimix.akamaized.net/vglive-sk-351398/spanish/ngrp:angelspanish_all/playlist.m3u8","https://i.imgur.com/qKLEGU7.png","AngelTV.in@Spanish"],["Anime Vision (1080p)","Animation","https://d1ujfw1zyymzyd.cloudfront.net/v1/master/3722c60a815c199d9c0ef36c5b73da68a62b09d1/cc-a6fukwkbxmex8/live/fast-channel-animevision-64527ec0/fast-channel-animevision-64527ec0.m3u8","https://i.imgur.com/pUpKznl.png","AnimeVision.es@SD"],["Anime Vision Classics (1080p)","Animation","https://d82pyvmcw2kdc.cloudfront.net/v1/master/3722c60a815c199d9c0ef36c5b73da68a62b09d1/cc-swfivzrzwamaq/live/fast-channel-animevisionclassics-efc8dc6d/fast-channel-animevisionclassics-efc8dc6d.m3u8","https://i.imgur.com/mTaiEE1.png","AnimeVisionClassics.es@SD"],["Antena 3 Internacional (1080p)","General","http://138.59.177.78:9999/play/a08q/index.m3u8","https://upload.wikimedia.org/wikipedia/commons/8/83/Antena3Internacional2025.png","Antena3Internacional.es@SD"],["Arabi TV Yecla (1080p)","General","https://streamtv2.elitecomunicacion.cloud:3628/live/arabitv2025live.m3u8","https://i.ibb.co/9Vp9Ghg/LOGO-WEB-ARABI-TV-3.png","ArabiTVYecla.es@SD"],["Archivos Forenses","Documentary","https://jmp2.uk/plu-5f984f4a09e92d0007d74647.m3u8","https://i.imgur.com/Pxrl9Ug.png","ArchivosForenses.us@Spain"],["Atlantico Television (1080p)","News","https://live.atlanticotelevision.com/hls/hi/index.m3u8","https://i.imgur.com/JB5QkAw.png","AtlanticoTelevision.es@HD"],["Atrescine (1080i)","Movies","http://138.59.177.78:9999/play/a0fv/index.m3u8","https://upload.wikimedia.org/wikipedia/commons/thumb/b/bc/Atrescine_logo.svg/960px-Atrescine_logo.svg.png","Atrescine.es@SD"],["Atreseries Internacional (1080i)","Series","http://45.5.117.57:8999/play/a0gk/index.m3u8","https://upload.wikimedia.org/wikipedia/commons/thumb/1/16/Atreseries_2020_logo.svg/960px-Atreseries_2020_logo.svg.png","AtreseriesInternacional.es@SD"],["AXN White (United States) (576i)","Entertainment","https://rundle.tv/proxy5.php?src=https://onyx1.mofta001.cfd/axwhite/usergenx23rnd.m3u8","https://i.imgur.com/47IKxmt.png","AXNWhite.us@SD"],["Az Corazon (720p)","Series","http://200.115.120.1:8000/play/ca020/index.m3u8","https://i.imgur.com/KIpSdQC.png","AzCorazon.mx@SD"],["Bailen TV (720p) [Not 24/7]","General","http://cpd.bailen.tv:8080/Playlist_CANAL_24H/playlist.m3u8","https://i.imgur.com/a64hwzq.png","BailenTV.es@SD"],["BBC Drama (1080p)","Series","https://amg00793-amg00793c40-rakuten-es-5444.playouts.now.amagi.tv/playlist.m3u8","https://i.imgur.com/HctHhLL.png","BBCDrama.uk@Spain"],["BCN Gospel TV HD (720p)","General","https://live1.ovalcast.com:3916/live/bcngospeltvlive.m3u8","https://bcngospelchannel.com/wp-content/uploads/2025/09/bcn-gospel-channer-favicon.png","BCNGospelTV.es@HD"],["BDN Badalona (1080p)","News","https://liveingesta318.cdnmedia.tv/badalonatvlive/smil:live.smil/playlist.m3u8","https://i.imgur.com/ktasO33.png","BDNBadalona.es@SD"],["Beteve (1080p)","General","https://cdnapisec.kaltura.com/p/2346171/sp/234617100/playManifest/entryId/1_vfibi2fe/protocol/https/format/applehttp/a.m3u8?referrer=aHR0cHM6Ly9iZXRldmUuY2F0","https://upload.wikimedia.org/wikipedia/commons/thumb/e/ef/Logotip_betev%C3%A9.svg/960px-Logotip_betev%C3%A9.svg.png","Beteve.es@SD"],["Betis TV (1080p)","Sports","https://betistv-live.flumotion.com/amIKPhPFcG88HBZ85cpsVg/1797551083/betistv/live_all/playlist.m3u8","https://i.imgur.com/OI7kQzs.png","BetisTV.es@SD"],["Bob Esponja (720p)","Kids","https://jmp2.uk/plu-5f1aca0b4e448e00075e7c5e.m3u8","https://images.pluto.tv/channels/5f1aca0b4e448e00075e7c5e/colorLogoPNG.png","BobEsponja.de@ES"],["Bom Cine (576p)","Movies","https://squirrel.cdn.plenitas.pro/bomcine/hls/master.m3u8","https://upload.wikimedia.org/wikipedia/commons/thumb/c/c7/Logo-bom.svg/960px-Logo-bom.svg.png","BomCine.es@SD"],["Bon Dia TV (1080p)","General;Public","https://directes-tv-int.3catdirectes.cat/live-content/bondia-hls/master.m3u8","https://i.imgur.com/VgRCu2U.png","BonDiaTV.es@SD"],["BTL TV (Netherlands) (1080p)","Religious","https://cdn.liveplustv.com/v1/live/btl-tv/master.m3u8","https://yt3.googleusercontent.com/ytc/APkrFKZYgQTsDhkbaqmPRCPZIf0UgZqF1wa6aG2eo8ti=s176-c-k-c0x00ffffff-no-rj-mo","BTLTV.nl@SD"],["BurrianaTeVe (1080p)","General","https://stream.burrianateve.com:8443/hls/abr_burrianateve/index.m3u8","https://i.imgur.com/G3nIGHh.png","BurrianaTeVe.es@SD"],["Cadena Elite Granada (720p) [Not 24/7]","Music","https://cloudvideo.servers10.com:8081/8004/index.m3u8","https://i.imgur.com/3yeGDTP.png","CadenaEliteGranada.es@SD"],["Canal 3 TV Biar (480p) [Not 24/7]","General","https://avantstreaming.es/hls/canal3.m3u8","https://i.imgur.com/cnKCZkK.png","Canal3TVBiar.es@SD"],["Canal 4 Catalunya (1080p)","General","https://5caf24a595d94.streamlock.net:1937/8014/8014/playlist.m3u8","https://i.imgur.com/tQh8C3s.png","Canal4Catalunya.es@SD"],["Canal 4 Mallorca (1080p)","General","https://5caf24a595d94.streamlock.net:1937/8110/8110/playlist.m3u8","https://i.imgur.com/tQh8C3s.png","Canal4Mallorca.es@SD"],["Canal 4 Mancha Centro (720p) [Not 24/7]","General","https://5924d3ad0efcf.streamlock.net/canal4/canal4live/playlist.m3u8","https://i.imgur.com/t3O3O9M.png","Canal4ManchaCentro.es@SD"],["Canal 4 Tenerife","General","https://videoserver.tmcreativos.com:19360/hkbpjryheu/hkbpjryheu.m3u8","https://i.imgur.com/Egymir4.png","Canal4Tenerife.es@Main"],["Canal 7 TeleValencia (576p)","General","https://play.cdn.enetres.net/9E9557EFCEBB43A89CEC8FBD3C500247022/028/playlist.m3u8","https://i.imgur.com/ILfXDRs.png","Canal7TeleValencia.es@SD"],["Canal 10 Emporda (360p) [Not 24/7]","General","https://ventdelnord.tv:8080/escala/directe.m3u8","https://i.imgur.com/ojQ6wzX.png","Canal10Emporda.es@SD"],["Canal 33 Madrid (720p)","General","https://media2.streambrothers.com:1936/8140/8140/playlist.m3u8","https://upload.wikimedia.org/wikipedia/commons/thumb/c/c3/Logo_Canal_33_Madrid_2025.jpg/960px-Logo_Canal_33_Madrid_2025.jpg","Canal33Madrid.es@SD"],["Canal 45 Andujar (576p)","General","https://nlb1-live.emitstream.com/hls/625csn5et2iszm9oze65/master.m3u8","https://i.imgur.com/yEfSnGt.png","Canal45Andujar.es@SD"],["Canal 56 Castellon (576p) [Not 24/7]","General","https://videos.canal56.com/directe/stream/index.m3u8","https://i.imgur.com/pwRVbCz.png","Canal56Castellon.es@SD"],["Canal 2000 (720p) [Not 24/7]","General","http://canal2000.berkano-systems.net/streaming/streams/canal2000.m3u8","https://i.imgur.com/9RoBASf.png","Canal2000.es@SD"],["Canal Coin TV","General","https://canalcoin.garjim.es/hls/directo.m3u8","https://i.imgur.com/3QPJIpa.png","CanalCoinTV.es@SD"],["Canal Diocesano (576p)","Religious","https://nlb2-live.emitstream.com/hls/5i3pxfuz4az356yu22ij/master.m3u8","https://i.imgur.com/uWhVKL3.png","CanalDiocesano.es@SD"],["Canal Donana (720p) [Not 24/7]","General","https://secure5.todostreaming.es/live/division-alm.m3u8","https://i.imgur.com/0WrKIxm.png","CanalDonana.es@SD"],["Canal Extremadura (1080p)","General;Public","https://d2ymuyhevki1a1.cloudfront.net/wct-ddd2992e-86fc-4611-a491-7f392259e9ba/continuous/9be76611-d2cd-474d-bf19-ef702ba31b02/index.m3u8","https://upload.wikimedia.org/wikipedia/commons/thumb/7/7c/CEXMA_new.png/500px-CEXMA_new.png","CanalExtremadura.es@SD"],["Canal Malaga RTV (720p) [Not 24/7]","General","https://canalmalaga-tv-live.flumotion.com/playlist.m3u8","https://i.imgur.com/QSUOxtM.png","CanalMalagaRTV.es@SD"],["Canal Parlamento (360p) [Not 24/7]","Legislative","https://congresodirecto.akamaized.net/hls/live/2037973/canalparlamento/master.m3u8","https://i.imgur.com/BUO0wH6.png","CanalParlamento.es@SD"],["Canal San Roque (1080p) [Not 24/7]","General","https://cdnlivevlc.codev8.net/aytosanroquelive/smil:channel1.smil/playlist.m3u8","https://i.imgur.com/SN9kFKh.png","CanalSanRoque.es@SD"],["Canal Sur 2 (720p)","General;Public","https://cdnlive.codev8.net/rtvalive/smil:channel22.smil/playlist.m3u8","https://upload.wikimedia.org/wikipedia/commons/thumb/b/b4/Canal_Sur_2_-_2017_logo.png/500px-Canal_Sur_2_-_2017_logo.png","CanalSur2.es@SD"],["Canal Sur Andalucia (1080p)","General;Public","https://dfk2a268yviz9.cloudfront.net/v1/master/3722c60a815c199d9c0ef36c5b73da68a62b09d1/cc-ddiii1m6jt6of/CanalSurAndaluciaES.m3u8","https://i.imgur.com/lznnA4v.png","CanalSurAndalucia.es@SD"],["Canal Sur Noticias","News;Public","https://cdnlive.codev8.net/rtvalive/smil:channel42.smil/playlist.m3u8","https://i.imgur.com/A3JscwS.png","CanalSurNoticias.es@SD"],["Canal Taronja Anoia (1080p)","General","https://ingest1-video.streaming-pro.com/canaltaronja/anoia/playlist.m3u8","https://i.imgur.com/RP8VcqZ.png","CanalTaronjaAnoia.es@SD"],["Canal Taronja Comarques Centrals (1080p) [Not 24/7]","General","https://ingest1-video.streaming-pro.com/canaltaronja/central/playlist.m3u8","https://i.imgur.com/RP8VcqZ.png","CanalTaronjaComarquesCentrals.es@SD"],["Canal Taronja Osona i Moianes (1080p) [Not 24/7]","General","https://ingest1-video.streaming-pro.com/canaltaronja/osona/playlist.m3u8","https://i.imgur.com/RP8VcqZ.png","CanalTaronjaOsonaiMoianes.es@SD"],["Canal Terrassa (1080p)","General","https://ingest2-video.streaming-pro.com/canalterrassa/stream/playlist.m3u8","https://i.imgur.com/5fc5ZyI.png","CanalTerrassa.es@SD"],["CanalCosta Huelva (1080p)","General","https://5f71743aa95e4.streamlock.net:1936/CanalcostaTV/endirecto/playlist.m3u8","https://i.imgur.com/ap4FmYb.png","CanalCostaHuelva.es@SD"],["Cancionero TV (360p)","Undefined","http://89.140.229.5/hls1/cancionero.m3u8","https://i.imgur.com/tbboALa.png","CancioneroTV.es@SD"],["Cetelmon TV (404p)","Religious","http://player.cetelmon.tv/protecteddfd43c2f3a8b41f3f28582bf8993aca6/992_high.m3u8","https://i.imgur.com/GGn7itj.png","CetelmonTV.es@SD"],["Cine Friki (1080p)","Movies","https://d2mr4fu91mjx9m.cloudfront.net/v1/master/3722c60a815c199d9c0ef36c5b73da68a62b09d1/cc-rb0tx75ojbc5u/CineFriki_ES.m3u8","https://i.imgur.com/b3Ospym.png","CineFriki.es@SD"],["Cine Western (Spain) (1080p)","Movies","https://d2nq34q0i1r3la.cloudfront.net/v1/master/3722c60a815c199d9c0ef36c5b73da68a62b09d1/cc-awohw8g217ho8/CineWestern_ES.m3u8","https://i.imgur.com/2UROzSc.png","CineWestern.es@SD"],["Ciudades del Ocio TV (720p)","Entertainment","https://cloudvideo.servers10.com:8081/8024/index.m3u8","https://i.imgur.com/CTQgqsM.png","CiudadesdelOcioTV.es@SD"],["Clan (1080p)","Kids;Public","https://lge-lgla2.otteravision.com/lge/lgcla/lgcla.m3u8","https://i.ibb.co/vv3FC2Nv/clan.png","Clan.es@SD"],["Comedia a lo bestia de Pluto TV","Comedy","https://jmp2.uk/plu-68de3db35fc0afe85de0b843.m3u8","https://images.pluto.tv/channels/68de3db35fc0afe85de0b843/colorLogoPNG_1759402494389.png","ComediaalobestiadePlutoTV.de@ES"],["Condavision (1080p)","Culture","https://5f71743aa95e4.streamlock.net:1936/Condavision/endirecto/playlist.m3u8","https://i.imgur.com/dlrazec.png","Condavision.es@SD"],["Congreso de los Diputados 1 (360p) [Not 24/7]","Legislative","https://congresodirecto.akamaized.net/hls/live/2038274/canal1/master.m3u8","https://i.imgur.com/3Qxpe72.png","CongresodelosDiputados1.es@SD"],["Congreso de los Diputados 2 (360p) [Not 24/7]","Legislative","https://congresodirecto.akamaized.net/hls/live/2038275/canal2/master.m3u8","https://i.imgur.com/ffN2LE3.png","CongresodelosDiputados2.es@SD"],["Congreso de los Diputados 3 (360p) [Not 24/7]","Legislative","https://congresodirecto.akamaized.net/hls/live/2038276/canal3/master.m3u8","https://i.imgur.com/2LAzcH8.jpg","CongresodelosDiputados3.es@SD"],["Congreso de los Diputados 4 (360p) [Not 24/7]","Legislative","https://congresodirecto.akamaized.net/hls/live/2038277/canal4/master.m3u8","https://i.imgur.com/2LAzcH8.jpg","CongresodelosDiputados4.es@SD"],["Congreso de los Diputados 5 (360p) [Not 24/7]","Legislative","https://congresodirecto.akamaized.net/hls/live/2038278/canal5/master.m3u8","https://i.imgur.com/2LAzcH8.jpg","CongresodelosDiputados5.es@SD"],["Costa Noroeste TV Sanlucar de Barrameda (1080p) [Not 24/7]","General","https://limited31.todostreaming.es/live/noroestetv-livestream.m3u8","https://i.imgur.com/iM9AN6Z.png","CostaNoroesteTVSanlucardeBarrameda.es@SD"],["Crimen & Historia (720p)","Documentary","https://jmp2.uk/plu-64ddcbb14c5ed80008fad416.m3u8","https://images.pluto.tv/channels/64ddcbb14c5ed80008fad416/colorLogoPNG.png","CrimenHistoria.es@SD"],["Curro Jimenez","Series","https://jmp2.uk/plu-5f1acd36779de70007a680d1.m3u8","https://i.imgur.com/e3biTY5.png","CurroJimenez.us@Spain"],["Dejate de Historias TV","Entertainment","https://limited44.todostreaming.es/live/dejatedeh-livestream.m3u8","https://i.imgur.com/Vortgm7.png","DejatedeHistoriasTV.es@SD"],["Detective Conan","Animation;Kids","https://jmp2.uk/plu-629a066860ef810008267b70.m3u8","https://images.pluto.tv/channels/629a066860ef810008267b70/solidLogoPNG.png?w=512","DetectiveConan.us@Spain"],["Diez TV Las Villas (1080p)","General","https://streaming.cloud.innovasur.es/mmj2/index.m3u8","https://i.imgur.com/QTA40lP.png","DiezTVLasVillas.es@SD"],["Diez TV Ubeda (1080p)","General","https://streaming.cloud.innovasur.es/mmj/index.m3u8","https://i.imgur.com/o2a7s4W.png","DiezTVUbeda.es@SD"],["Distrito TV (1080p)","General","https://nlb2-live.emitstream.com/hls/3mn7wpcv7hbmxmdzaxap/master.m3u8","https://i.imgur.com/AqGIoIt.png","DistritoTV.es@SD"],["DMAX (Spain)","Lifestyle","http://90.163.85.113:8093/stream/51/index.m3u8","https://i.imgur.com/En2sLlW.png","DMAX.es@SD"],["Durangaldeko Telebista (576p)","General","https://nlb2-live.emitstream.com/hls/5f9asjsehd7gmyxsdpzu/master.m3u8","https://i.imgur.com/qdlW6cg.png","DurangaldekoTelebista.es@SD"],["El 33 (1080p) [Geo-blocked]","Culture;Public","https://directes-tv-cat.3catdirectes.cat/live-content/c33-super3-hls/master.m3u8","https://i.imgur.com/frKCBTN.png","El33.es@SD"],["El 33 Originals (1080p) [Not 24/7]","Culture;Public","https://directes-tv-int.3catdirectes.cat/live-content/c33-super3-hls/master.m3u8","https://i.imgur.com/frKCBTN.png","El33.es@Originals"],["El Comisario","Series","https://jmp2.uk/plu-60c343007bcabe0007242aa6.m3u8","https://i.imgur.com/XYt8utn.png","ElComisario.us@Spain"],["El Confidencial TV (1080p)","News","https://sis-global.prod.samsungtv.plus/v1/tvpprd/sc-bmo0niz694whx.m3u8","https://i.imgur.com/W2Qqz2F.png","ElConfidencialTV.es@SD"],["El encantador de perros","Series","https://jmp2.uk/plu-60e45687313c5f0007bc8e94.m3u8","https://i.imgur.com/hYqjQ1n.png","Elencantadordeperros.us@Spain"],["El Mueble (720p)","Lifestyle","https://jmp2.uk/plu-690dd10a37b131228d76d5b1.m3u8","https://provider-static.plex.tv/epg/cms/production/d64983e2-55b1-410b-9599-98a28f7b94ba/Logo_ElMueble_1500x1000_AllWhite_-_Belen_Bruno.png","ElMueble.es@SD"],["El Pais TV (1080p)","News","https://d2epgk1fomaa1g.cloudfront.net/v1/master/3722c60a815c199d9c0ef36c5b73da68a62b09d1/cc-9n8y4tw0bk3an/live/fast-channel-el-pais/fast-channel-el-pais.m3u8","https://i.imgur.com/JzAzsft.png","ElPaisTV.es@SD"],["El Toro TV (1080p)","General","https://edge-nodo-002.streaming.hitcloser.net/eltorotv-streaming-web/index.m3u8","https://upload.wikimedia.org/wikipedia/commons/9/93/Eltorotv.png","ElToroTV.es@SD"],["Elche 7 TV (576p)","General","https://elche7tv.gestec-video.com/hls/canal2.m3u8","https://i.imgur.com/tjI0dLx.png","Elche7TV.es@SD"],["Empenos a lo bestia","Series","https://jmp2.uk/plu-60218baa464ef900073168c1.m3u8","https://i.imgur.com/EOttSdW.png","Empenosalobestia.us@Spain"],["Emporda TV (1080p)","General","https://video3.lhdserver.es/empordatv2/live.m3u8","https://i.imgur.com/jc0lUbX.png","EmpordaTV.es@SD"],["En el punto de mira","Entertainment","https://jmp2.uk/plu-61922be835f3910007fc58f6.m3u8","https://i.imgur.com/E9grXd9.png","Enelpuntodemira.us@Spain"],["Esport3 (1080p) [Geo-blocked]","Public;Sports","https://directes-tv-cat.3catdirectes.cat/live-content/esport3-hls/master.m3u8","https://upload.wikimedia.org/wikipedia/commons/thumb/9/9a/Esport3.svg/960px-Esport3.svg.png","Esport3.es@SD"],["Esport3 Originals (1080p) [Not 24/7]","Public;Sports","https://directes-tv-int.3catdirectes.cat/live-content/esport3-hls/master.m3u8","https://upload.wikimedia.org/wikipedia/commons/thumb/9/9a/Esport3.svg/960px-Esport3.svg.png","Esport3.es@Originals"],["Este Canal TV (576p)","General","http://synclosdragos1.syncsolutions.es:8008/live3/emision/index.m3u8","https://i.imgur.com/jDT5XFs.jpg","EsteCanalTV.es@SD"],["Estepona Television (720p)","General","https://cloudvideo.servers10.com:8081/8022/index.m3u8","https://i.imgur.com/rMAB720.png","EsteponaTelevision.es@SD"],["EsTuTele Madrid (720p)","General","https://cloud.streamingconnect.tv/hls/estutele/estutele.m3u8","https://i.imgur.com/bsAbcmC.png","EsTuTeleMadrid.es@SD"],["ETB 1 (1080p) [Geo-blocked]","General;Public","https://cdn1.etbon.eus/etb1/index.m3u8","https://upload.wikimedia.org/wikipedia/commons/thumb/f/f4/ETB1_2022_logo.svg/960px-ETB1_2022_logo.svg.png","ETB1.es@SD"],["ETB1 On (1080p)","Public","https://cdn1.etbon.eus/etb1on/index.m3u8","https://upload.wikimedia.org/wikipedia/commons/5/52/Logo_ETB1_On_2026.svg","ETB1On.es@HD"],["ETB 2 (1080p) [Geo-blocked]","General;Public","https://cdn1.etbon.eus/etb2/index.m3u8","https://upload.wikimedia.org/wikipedia/commons/thumb/c/c4/ETB2_2022_logo.svg/960px-ETB2_2022_logo.svg.png","ETB2.es@SD"],["ETB2 On (1080p)","Entertainment","https://cdn1.etbon.eus/etb2on/index.m3u8","https://upload.wikimedia.org/wikipedia/commons/f/f5/Logo_ETB2_On_2026.svg","ETB2On.es@HD"],["ETB Events 1 (1080p)","General;Public","https://cdn1.etbon.eus/oc1/index.m3u8","https://i.imgur.com/bVUEmx9.png","ETBEvents1.es@SD"],["etv (1080p)","General","https://liveingesta318.cdnmedia.tv/tvetvlive/smil:rtmp01.smil/playlist.m3u8","https://i.imgur.com/Waf1SOq.png","etv.es@SD"],["EWTN Espana (1080p)","Religious","https://1211313014.rsc.cdn77.org/1211313014/index.m3u8","https://i.imgur.com/KvpMbkd.png","EWTNEspana.es@SD"],["FIFA+ Spain (720p)","Sports","https://d63fabad.wurl.com/master/f36d25e7e52f1ba8d7e56eb859c636563214f541/UmFrdXRlblRWLWVzX0ZJRkFQbHVzU3BhbmlzaF9ITFM/playlist.m3u8","https://upload.wikimedia.org/wikipedia/commons/thumb/9/9c/FIFA%2B_(2025).svg/960px-FIFA%2B_(2025).svg.png","FIFAPlus.uk@Spain"],["France 24 Spanish (1080p)","News","https://live.france24.com/hls/live/2037220-b/F24_ES_HI_HLS/master_5000.m3u8","https://xstreamcp-assets-msp.streamready.in/assets/LIVETV/LIVECHANNEL/LIVETV_LIVETVCHANNEL_FRANCE_24/images/LOGO_HD/image.png","France24.fr@Spanish"],["Fuengirola TV (720p)","General","https://streaming004.gestec-video.com/hls/FTV.m3u8","https://i.ibb.co/D9LGcNf/Patalla-streaming.png","FuengirolaTV.es@SD"],["Fuerteventura TV (1080p)","General","https://5c0956165db0b.streamlock.net/ftv/directo/.m3u8","https://i.ibb.co/MpvjCzC/Fuerteventura-tv-service-webtv-488969d1-1.png","FuerteventuraTV.es@SD"],["Galicia TV Europa (720p)","General;Public","https://crtvg-europa.flumotion.cloud/playlist.m3u8","https://i.imgur.com/dvkzH8n.png","GaliciaTVEuropa.es@SD"],["Goiena Eus (720p)","General","https://zuzenean.goienamedia.eus/goiena-telebista.m3u8","https://i.imgur.com/eaLIJzK.png","GoienaEus.es@SD"],["Goierri Irrati Telebista","General","https://streaming.gitb.eus/hls/z.m3u8","https://i.imgur.com/AHOYcAq.png","GoierriIrratiTelebista.es@SD"],["Guada TV (720p) [Not 24/7]","General","https://cloud.streamingconnect.tv/hls/guadatv/guadatv.m3u8","https://i.imgur.com/YaDNsYN.png","GuadaTV.es@SD"],["Hamaika Telebista (1080p)","Culture","https://cdn3.wowza.com/1/RERMR282dnU5eE5Z/OHY0dVFs/hls/live/playlist.m3u8","https://i.imgur.com/HR3G3Ie.png","HamaikaTelebista.es@SD"],["Historia (1080p)","Entertainment","https://d1k3vzh2ivy22k.cloudfront.net/Historia.m3u8","https://i.imgur.com/VUy8xIG.png","Historia.es@SD"],["Historia Y Vida (720p)","Documentary","https://jmp2.uk/plu-67517f923a61d40008c451f0.m3u8","https://i.imgur.com/56ZtCA1.png","HistoriaYVida.es@SD"],["Huelva TV (1080p)","General","https://directo.huelvatv.com/memfs/fea7d645-d064-45ca-ae1e-31e4fdde255c.m3u8","https://i.imgur.com/hEnpvKj.png","HuelvaTV.es@SD"],["Imas TV Ciudad Real (1080p) [Not 24/7]","General","https://secure3.todostreaming.es/live/imastv-livestream.m3u8","https://i.imgur.com/a9hgTmM.png","ImasTVCiudadReal.es@SD"],["Interalmeria TV (1080p)","General","https://interalmeria.tv/directo/live.m3u8","https://i.imgur.com/ulSkAjZ.png","InteralmeriaTV.es@SD"],["Intercomarcal TV Alicante (576p) [Not 24/7]","General","https://streamingtvi.gestec-video.com/hls/tvixa.m3u8","https://i.imgur.com/KLPSnAT.png","IntercomarcalTVAlicante.es@SD"],["KTO (404p) [Not 24/7]","Religious","https://live-kto.akamaized.net/hls/live/2033284/KTO/master.m3u8","https://i.imgur.com/EY6TsdV.png","KTO.fr@SD"],["La 1 (1080p)","General;Public","https://stream.ads.ottera.tv/playlist.m3u8?app_bundle=[APP_BUNDLE]&avod=1&coppa=0&did=[DEVICE_ID]&dnt=[DNS]&ifa_type=[IFA_TYPE]&ip=[IP]&is_lat=[LMT]&network_id=15619&td=6&ua=[UA]&us_privacy=[US_PRIVACY]","https://i.ibb.co/MxJNPHsn/La-1.png","La1.es@SD"],["La 1 Canarias (720p) [Geo-blocked]","General;Public","https://rtvelivestream.rtve.es/rtvesec/can/la1_can_main.m3u8","https://i.ibb.co/MxJNPHsn/La-1.png","La1Canarias.es@SD"],["La 1 Catalunya (720p) [Geo-blocked]","General;Public","https://rtvelivestream.rtve.es/rtvesec/cat/la1_cat_main.m3u8","https://i.ibb.co/MxJNPHsn/La-1.png","La1Catalunya.es@SD"],["La 2 (720p)","General;Public","https://rtvelivestream.rtve.es/rtvesec/la2/la2_main.m3u8","https://i.ibb.co/rfsr9PSh/La-2.png","La2.es@SD"],["La 2 Canarias (720p)","General;Public","https://ztnr.rtve.es/ztnr/5468585.m3u8","https://upload.wikimedia.org/wikipedia/commons/thumb/4/43/Logo_La_2_Canarias.png/960px-Logo_La_2_Canarias.png","La2Canarias.es@SD"],["La 2 Catalunya (720p)","General;Public","https://ztnr.rtve.es/ztnr/3987218.m3u8","https://i.ibb.co/Lztt9rgr/La-2-Catalunya.png","La2Catalunya.es@SD"],["La 8 Mediterraneo (1080p)","General","https://newscript.gestec-video.com/hls/8TVEVENTOS.m3u8","https://tbsfibra.es/wp-content/uploads/2022/07/17-8-MEDITERRANEO.png","La8Mediterraneo.es@SD"],["La Rosa de Guadalupe (576p) [Not 24/7]","Series","http://192.168.1.36:8080/canal.m3u8","https://i.imgur.com/tK9zOgo.png","LaRosadeGuadalupe.us@SD"],["La Septima (1080p)","General","https://cache2.zapitv.com/live/eds_c2/la_septima/dash_live_ez/la_septima.mpd","https://static.wikia.nocookie.net/logopedia/images/8/8d/La_S%C3%A9ptima_2026_II.svg/revision/latest?cb=20261106050649","LaSeptima.es@HD"],["Lancelot TV Lanzarote (404p)","General","https://5c0956165db0b.streamlock.net:8090/directo/_definst_/lancelot.television/master.m3u8","https://i.imgur.com/RlzVIJP.png","LancelotTVLanzarote.es@SD"],["LiraTV (720p)","Music","https://cloud2.streaminglivehd.com:1936/liratv/liratv/playlist.m3u8","https://i.imgur.com/hBswXYZ.png","LiraTV.es@SD"],["Lleida Televisio (1080p)","General","https://liveingesta318.cdnmedia.tv/lleidatvlive/smil:live.smil/playlist.m3u8?DVR=","https://i.imgur.com/xWY2568.png","LleidaTelevisio.es@SD"],["Logos TV (Spain) (1080p) [Not 24/7]","Religious","https://streamer1.streamhost.org/salive/logosH/master.m3u8","https://i.imgur.com/Kr3U3Ub.png","LogosTV.es@SD"],["Logos TV Kids (720p) [Not 24/7]","Kids;Religious","https://streamer1.streamhost.org/salive/logoskidsH/playlist.m3u8","https://i.imgur.com/Kr3U3Ub.png","LogosTVKids.es@SD"],["Los archivos del FBI","Series","https://jmp2.uk/plu-5f1acbed25948a0007ffbe65.m3u8","https://i.imgur.com/eDCdJO2.png","LosarchivosdelFBI.us@Spain"],["Los Asesinatos de Midsomer","Series","https://jmp2.uk/plu-5f1aca8310a30e00074fab92.m3u8","https://i.imgur.com/JIbupT1.png","LosAsesinatosdeMidsomer.us@Spain"],["Love The Planet ES (1080p) [Geo-blocked]","Documentary","https://amg01821-lovetv-amg01821c9-rlaxx-gb-10458.playouts.now.amagi.tv/playlist.m3u8","https://i.imgur.com/RBcD49X.png","LoveThePlanet.es@ES"],["M95 Television Marbella (1080p) [Not 24/7]","News","https://limited2.todostreaming.es/live/m95-livestream.m3u8","https://i.imgur.com/RzAkP1V.png","M95TelevisionMarbella.es@SD"],["Maestrat TV (1080p)","General","https://stream.maestrat.tv/hls/stream.m3u8","https://i.imgur.com/9gOS1ts.png","MaestratTV.es@SD"],["Mataro Televisio (1080p)","General","https://liveingesta318.cdnmedia.tv/m1tvlive/smil:live.smil/playlist.m3u8?DVR=","https://i.imgur.com/FTGbu8A.png","MataroTelevisio.es@SD"],["Medium (Germany)","Movies;Series","https://jmp2.uk/plu-6578808014fbe400086e21bc.m3u8","https://images.pluto.tv/channels/6578808014fbe400086e21bc/colorLogoPNG.png","Medium.de@ES"],["Mijas 3.40TV (720p)","General","https://streaming004.gestec-video.com/hls/MIJAS.m3u8","https://i.imgur.com/RH1zLLs.png","Mijas340TV.es@SD"],["Mirame TV (1080p)","News","https://stream-us-east-1.getpublica.com/playlist.m3u8?live=1&network_id=13696","https://i.imgur.com/LK4pLgT.png","MirameTV.es@SD"],["MIXIA TV (720p)","Entertainment;General","https://51-170-59-73.sslip.io/tv/mixiatv.m3u8","https://www.mixiatv.com/_cdn/brand/mixiatv-app-icon-1024.png","MIXIATV.es@HD"],["Molahits TV (720p)","Music","https://ventdelnord.tv:8080/mola/directe.m3u8","https://i.imgur.com/FYcLtqT.png","MolahitsTV.es@SD"],["Mr Bean Animated ES (1080p)","Animation;Kids","https://amg00627-amg00627c30-rakuten-es-3990.playouts.now.amagi.tv/playlist/amg00627-banijayfast-mrbeanescc-rakutenes/playlist.m3u8","https://static.wikia.nocookie.net/logopedia/images/2/25/Mr._Bean_Animated_Series_stacked_logo.png","MrBeanAnimated.uk@ES"],["MTV Embarazada a los 16","Entertainment","https://jmp2.uk/plu-5f98537a5a4341000733aefe.m3u8","https://images.pluto.tv/channels/5f98537a5a4341000733aefe/colorLogoPNG.png","MTVEmbarazadaalos16.de@ES"],["MTV Jerseys","Entertainment","https://jmp2.uk/plu-62ac3d7dc23b400008ae5b5a.m3u8","https://images.pluto.tv/channels/62ac3d7dc23b400008ae5b5a/colorLogoPNG.png","MTVJerseys.de@ES"],["MTV Originals","Entertainment","https://jmp2.uk/plu-5f1aadf373bed3000794d1d7.m3u8","https://images.pluto.tv/channels/5f1aadf373bed3000794d1d7/colorLogoPNG.png","MTVOriginals.de@ES"],["MTV Verguenza ajena (720p)","Entertainment","https://jmp2.uk/plu-63eb9495a8b227000841bf64.m3u8","https://images.pluto.tv/channels/63eb9495a8b227000841bf64/colorLogoPNG.png","MTVVerguenzaajena.de@ES"],["Music TV Granada (1080p) [Not 24/7]","Music","https://cloudvideo.servers10.com:8081/8032/index.m3u8","https://i.ibb.co/Swd9NP7n/music-tv-granada.png","MusicTVGranada.es@SD"],["MyTime Movie Network (Spain) (1080p)","Movies","https://appletree-mytimespain-rakuten.amagi.tv/playlist.m3u8","https://i.imgur.com/pw4NZK1.png","MyTimeMovieNetwork.es@SD"],["NatureTime ES (1080p)","Documentary","https://shls-live-ak.akamaized.net/out/v1/b06a89a463764d3688cda337d40dc5bf/index.m3u8","https://i.imgur.com/72JmyjM.png","NatureTime.ca@ES"],["Negocios TV (1080p)","Business","https://negociostv-negociostv-samsunges.amagi.tv/hls/amagi_hls_data_negociost-negociostv-samsunges/CDN/playlist.m3u8","https://m.media-amazon.com/images/I/21HEgSJn2gL.png","NegociosTV.es@SD"],["Nortevision (1080p)","News","http://amaru.dyndns.org:8870/1.m3u8","https://i.imgur.com/C5SYw7B.png","Nortevision.es@SD"],["OcioNews TV (1080p)","General;News","https://stream.ocionews.com/ocionews/index.m3u8","https://tv.ocionews.com/core/modules/ocionews-tv-platform/assets/channel-logos-cwv/OcioNews-TV-150i.webp?v=20261022","OcioNewsTV.es@HD"],["Oizmendi Telebista","Culture","https://zuzenean.oizmendi.eus/hls/z.m3u8","https://i.imgur.com/qEJsVal.png","OizmendiTelebista.es@SD"],["Olympic Channel (1080p) [Geo-blocked]","Sports","https://ocshls-2-olympicchannel.akamaized.net/ocshls/OCTV_1.m3u8","https://i.imgur.com/wPQVVtj.png","OlympicChannel.es@SD"],["Onda Algeciras (576p)","General","https://cloudtv.provideo.es/live/algecirastv-livestream.m3u8","https://i.imgur.com/kUhFkVF.png","OndaAlgeciras.es@SD"],["Onda Cadiz (720p)","General","https://ondacadiztv.es:30443/octv/24h/playlist.m3u8","https://i.imgur.com/sOBMnby.png","OndaCadiz.es@SD"],["Onda Madrid (720p)","General","https://live.telemadrid.cross-media.es/6389769037112/eu-central-1/6416060453001/eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJob3N0IjoiajI5YjgyLmVncmVzcy5haGc3NmwiLCJhY2NvdW50X2lkIjoiNjQxNjA2MDQ1MzAwMSIsImVobiI6ImxpdmUudGVsZW1hZHJpZC5jcm9zcy1tZWRpYS5lcyIsImlzcyI6ImJsaXZlLXBsYXliYWNrLXNvdXJjZS1hcGkiLCJzdWIiOiJwYXRobWFwdG9rZW4iLCJhdWQiOlsiNjQxNjA2MDQ1MzAwMSJdLCJqdGkiOiI2Mzg5NzY5MDM3MTEyIn0.mSEPQICNIKBAWWzolDpDk6cERGe7k93rkqQunSc6cG4/playlist-hls.m3u8","https://i.imgur.com/Q1YwYsR.png","OndaMadrid.es@SD"],["Onda Valencia TV (720p)","Music;News","https://cloudvideo.servers10.com:8081/8116/index.m3u8","https://i.imgur.com/6HxLUQd.png","OndaValenciaTV.es@SD"],["One Piece Spain","Animation","https://jmp2.uk/plu-680ba8992472a7200a183eb5.m3u8","https://i.imgur.com/XsvbAWR.png","OnePiece.us@Spain"],["Penedes Televisio (1080p)","General","https://liveingesta318.cdnmedia.tv/rtvvilafrancalive/smil:live.smil/playlist.m3u8?DVR=","https://i.imgur.com/mNuv3OL.png","PenedesTelevisio.es@SD"],["Pequeradio (1080p)","Music","https://vps-9f1e2662.vps.ovh.net/hls/antenitatv.m3u8","https://i.imgur.com/BNqZwxS.png","Pequeradio.es@SD"],["Piera TV (720p) [Not 24/7]","General","http://51.254.47.72:1935/piera/smil:piera.smil/master.m3u8","https://i.imgur.com/R4BzwqR.png","PieraTV.es@SD"],["Platzi TV (1080p)","Education","https://mdstrm.com/live-stream-playlist/629a63ae8df27c082901f78b.m3u8","https://i.imgur.com/vEzeqHP.png","PlatziTV.es@SD"],["Pluto TV Animales","Documentary","https://jmp2.uk/plu-600ae6a78d801e0007117d21.m3u8","https://images.pluto.tv/channels/600ae6a78d801e0007117d21/colorLogoPNG.png","PlutoTVAnimales.de@ES"],["Pluto TV Catastrofes","Movies","https://jmp2.uk/plu-645a309c5a0cd5000873f609.m3u8","https://images.pluto.tv/channels/645a309c5a0cd5000873f609/colorLogoPNG.png","PlutoTVCatastrofes.de@ES"],["Pluto TV Cine Comedia (Germany)","Movies","https://jmp2.uk/plu-5f1ac8099c49f600076579b2.m3u8","https://images.pluto.tv/channels/5f1ac8099c49f600076579b2/colorLogoPNG_1769092378955.png","PlutoTVCineComedia.de@ES"],["Pluto TV Cine de autor","Movies","https://jmp2.uk/plu-60cc807324d60a0007708dc8.m3u8","https://images.pluto.tv/channels/60cc807324d60a0007708dc8/colorLogoPNG.png","PlutoTVCinedeautor.de@ES"],["Pluto TV Cine Romantico","Movies","https://jmp2.uk/plu-5f1ac9a2d3611d0007a844bb.m3u8","https://images.pluto.tv/channels/5f1ac9a2d3611d0007a844bb/colorLogoPNG_1747044085204.png","PlutoTVCineRomantico.de@ES"],["Pluto TV Cocina","Cooking;Lifestyle","https://jmp2.uk/plu-5f1acdaa8ba90f0007d5e760.m3u8","https://images.pluto.tv/channels/5f1acdaa8ba90f0007d5e760/colorLogoPNG.png","PlutoTVCocina.de@ES"],["Pluto TV Comedia made in Spain","Comedy","https://jmp2.uk/plu-5f1abce155a03d0007718834.m3u8","https://images.pluto.tv/channels/5f1abce155a03d0007718834/colorLogoPNG.png","PlutoTVComediamadeinSpain.de@ES"],["Pluto TV Comedias Romanticas","Comedy;Movies","https://jmp2.uk/plu-655b5d865812e80008843bd1.m3u8","https://images.pluto.tv/channels/655b5d865812e80008843bd1/colorLogoPNG_1747044085522.png","PlutoTVComediasRomanticas.de@ES"],["Pluto TV Diseno","Lifestyle","https://jmp2.uk/plu-64db2e0835425100080f2f5a.m3u8","https://images.pluto.tv/channels/64db2e0835425100080f2f5a/colorLogoPNG.png","PlutoTVDiseno.de@ES"],["Pluto TV Gasolina","Entertainment","https://jmp2.uk/plu-65bd0f53dc10a40008e68b96.m3u8","https://images.pluto.tv/channels/65bd0f53dc10a40008e68b96/colorLogoPNG_1747382175081.png","PlutoTVGasolina.de@ES"],["Pluto TV Gore & Slasher","Entertainment","https://jmp2.uk/plu-66b0dfa1d512590008bfa7fd.m3u8","https://images.pluto.tv/channels/66b0dfa1d512590008bfa7fd/colorLogoPNG.png","PlutoTVGoreSlasher.de@ES"],["Pluto TV Historia (Germany) (720p)","Documentary","https://jmp2.uk/plu-61cd7b49543066000713b620.m3u8","https://images.pluto.tv/channels/61cd7b49543066000713b620/colorLogoPNG.png","PlutoTVHistoria.de@ES"],["Pluto TV Impacto","Entertainment","https://jmp2.uk/plu-68adc697116b783a33f99e6c.m3u8","https://images.pluto.tv/channels/68adc697116b783a33f99e6c/colorLogoPNG_1760448745473.png","PlutoTVImpacto.de@ES"],["Pluto TV Invasion Alien","Movies","https://jmp2.uk/plu-654a35ce346f420008d5c36e.m3u8","https://images.pluto.tv/channels/654a35ce346f420008d5c36e/colorLogoPNG.png","PlutoTVInvasionAlien.de@ES"],["Pluto TV K-Drama","Series","https://jmp2.uk/plu-6475bfec536e0c0008858e9f.m3u8","https://images.pluto.tv/channels/6475bfec536e0c0008858e9f/colorLogoPNG.png","PlutoTVKDrama.de@ES"],["Pluto TV Kids Classics (720p)","Kids","https://jmp2.uk/plu-609e7e423e9173000706a681.m3u8","https://images.pluto.tv/channels/609e7e423e9173000706a681/colorLogoPNG_1750147033956.png","PlutoTVKidsClassics.de@ES"],["Pluto TV Melrose Place","Undefined","https://jmp2.uk/plu-6245c03922d9d4000760d205.m3u8","https://i.imgur.com/hXDj0fV.png","PlutoTVMelrosePlace.us@Spain"],["Pluto TV Motor (Germany)","Auto","https://jmp2.uk/plu-6080345ebb49b90007ce0baf.m3u8","https://images.pluto.tv/channels/6080345ebb49b90007ce0baf/colorLogoPNG.png","PlutoTVMotor.de@ES"],["Pluto TV Psycho","Movies","https://jmp2.uk/plu-65ce480a78df2200131c597b.m3u8","https://images.pluto.tv/channels/65ce480a78df2200131c597b/colorLogoPNG.png","PlutoTVPsycho.de@ES"],["Pluto TV Series criminales","Series","https://jmp2.uk/plu-65cf6ab58145cb0008129ca8.m3u8","https://images.pluto.tv/channels/65cf6ab58145cb0008129ca8/colorLogoPNG.png","PlutoTVSeriescriminales.de@ES"],["Pluto TV Teen (720p)","Kids","https://jmp2.uk/plu-63eb944dc111bc0008fe7021.m3u8","https://images.pluto.tv/channels/63eb944dc111bc0008fe7021/colorLogoPNG_1761820520562.png","PlutoTVTeen.de@ES"],["Pluto TV Telenovelas Clasicas","Series","https://jmp2.uk/plu-662a69daa0a74e00087a1c72.m3u8","https://images.pluto.tv/channels/662a69daa0a74e00087a1c72/colorLogoPNG.png","PlutoTVTelenovelasClasicas.de@ES"],["Pluto TV Western ES","Movies","https://jmp2.uk/plu-6385e82900ab2e000768a058.m3u8","https://images.pluto.tv/channels/630dd3b2605f140007e002f5/colorLogoPNG_1732030684562.png","PlutoTVWestern.de@ES"],["Pluto TV Zombies","Movies;Series","https://jmp2.uk/plu-65786888b228b7000843ad9a.m3u8","https://images.pluto.tv/channels/65786888b228b7000843ad9a/colorLogoPNG.png","PlutoTVZombies.de@ES"],["POP World TV (720p)","Music","https://janus.xpbroadcasting.com:8443/hls/popworld.m3u8","https://i.imgur.com/LQB6G3s.jpg","POPWorldTV.es@SD"],["Popular TV Cantabria","General","https://limited12.todostreaming.es/live/ptvcantabria-livestream.m3u8","https://i.imgur.com/amgBFmH.png","PopularTVCantabria.es@SD"],["Popular TV Murcia (1080p) [Not 24/7]","General","https://cloud.fastchannel.es/mic/manifiest/populartvrm.m3u8","https://i.imgur.com/jFg9dGO.png","PopularTVMurcia.es@SD"],["PTV Cordoba (1080p)","General","https://streamer.zapitv.com/PTV_CORDOBA/index.m3u8","https://i.imgur.com/X3eIdVf.png","PTVCordoba.es@SD"],["PTV Granada (720p)","General","https://streamer.zapitv.com/PTV-granada/index.m3u8","https://i.imgur.com/eOcAakM.png","PTVGranada.es@SD"],["PTV Linares (720p)","General","https://streamer.zapitv.com/ptv-linarez/index.m3u8","https://i.imgur.com/IqChsLQ.png","PTVLinares.es@SD"],["PTV Malaga (1080p)","General","https://streamer.zapitv.com/PTV-malaga/index.m3u8","https://i.imgur.com/4eZYIX1.png","PTVMalaga.es@SD"],["PTV Sevilla (1080p)","General","https://streamer.zapitv.com/PTV_sevilla/index.m3u8","https://i.imgur.com/EcinFGu.png","PTVSevilla.es@SD"],["Punt 3 (1080p)","General","https://bit.controlstreams.com:5443/LiveApp/streams/punt3.m3u8","https://i.imgur.com/i9tsnhD.png","Punt3.es@SD"],["Radio 3 (720p)","Culture","https://rtvelivestream.rtve.es/rtvesec/rne/rne3_main.m3u8","https://upload.wikimedia.org/wikipedia/commons/thumb/1/1b/RNE_Radio_3_2026.svg/500px-RNE_Radio_3_2026.svg.png","Radio3.es@SD"],["Radio Bocairent TV (1080p) [Not 24/7]","General","http://185.81.77.4/BocairentTV/index.m3u8","https://i.imgur.com/MzUQtrl.png","RadioBocairentTV.es@SD"],["Radio Carnaval TV (720p) [Not 24/7]","Entertainment;Music","https://eu1.servers10.com:8081/8116/index.m3u8","https://i.imgur.com/cdpbkSo.png","RadioCarnavalTV.es@SD"],["Radio Television Marbella (720p)","General","https://streaming.rtvmarbella.tv/hls/streamingweb.m3u8","https://i.imgur.com/o9Ro8TR.png","RadioTelevisionMarbella.es@SD"],["Real Madrid TV (1080p)","Sports","http://90.163.85.113:8093/stream/26/index.m3u8","https://i.imgur.com/5pMo7dL.png","RealMadridTV.es@SD"],["Real Madrid TV English","Sports","http://88.212.15.50/live/real_madrid_tv/index.m3u8","https://i.imgur.com/5pMo7dL.png","RealMadridTVEnglish.es@SD"],["Real Madrid TV English HD (1080p)","Sports","https://rmtv.akamaized.net/hls/live/2043154/rmtv-en-web/master.m3u8","https://i.imgur.com/5pMo7dL.png","RealMadridTVEnglish.es@HD"],["Red Bull TV ES (1080p)","Outdoor;Sports","https://886bd3fbc782459f8de7555d32d7e9ce.mediatailor.us-west-2.amazonaws.com/v1/master/ba62fe743df0fe93366eba3a257d792884136c7f/LINEAR-957-WORBLATAMESFAST-WHALETVPLUS/957/whaletvplus/hls/master/playlist.m3u8","https://images.pluto.tv/channels/5e7cb84a172a0f0007da69e4/colorLogoPNG.png","RedBullTV.at@ES"],["Ribera TV (576p)","General","https://common01.todostreaming.es/live/ribera-livestream.m3u8","https://i.imgur.com/mPvSubP.png","RiberaTV.es@SD"],["RNE para todos (720p)","General","https://rtvelivestream.rtve.es/rtvesec/rne/rne_para_todos_main.m3u8","https://i.ibb.co/dsgrWTP8/fast-rneaudioparatodos-nac.png","RNEparatodos.es@SD"],["ROTV Valencia (720p)","Entertainment","https://rotv.romediavalencia.com:3839/live/rotvlive.m3u8","https://i.imgur.com/0TDnVQ4.png","ROTVValencia.es@SD"],["RT en Espanol (1080p)","News","https://cloud.odysee.live/content/9f638b94d11d879726ae55dd5a0923621b96a45b/master.m3u8","https://upload.wikimedia.org/wikipedia/commons/thumb/a/a0/Russia-today-logo.svg/960px-Russia-today-logo.svg.png","RTenEspanol.ru@SD"],["RTV Manilva (1080p) [Not 24/7]","General","https://stream.castr.com/627a72d21914543be01c1720/live_e2ae1780dc2a11eca660b7b17b7952a5/index.m3u8","https://i.imgur.com/zKgrnXx.png","RTVManilva.es@SD"],["RTV Vida (1080p)","Music","https://vidartv2.todostreaming.es/live/radiovida-emisiontvhd.m3u8","https://i.imgur.com/EqUfEAh.png","RTVVida.es@SD"],["RTVC Cardedeu (1080p)","General","https://liveingesta118.cdnmedia.tv/cardedeutvlive/smil:live.smil/playlist.m3u8","https://i.imgur.com/rrCJyza.png","RTVCCardedeu.es@SD"],["Sal Television Cadiz","General","https://nimble.tuyapro.es/saltv/tv/playlist.m3u8","https://i.imgur.com/7ewYJ4Y.jpg","SalTelevisionCadiz.es@SD"],["SensaCine TV x Pluto","Movies","https://jmp2.uk/plu-676e7b4a4bd636000819c6a7.m3u8","https://images.pluto.tv/channels/676e7b4a4bd636000819c6a7/colorLogoPNG_1748957675934.png","SensaCineTVxPluto.de@ES"],["Sol Musica (720p)","Music","https://d2glyu450vvghm.cloudfront.net/v1/master/3722c60a815c199d9c0ef36c5b73da68a62b09d1/cc-21u4g5cjglv02/sm.m3u8","https://i.imgur.com/rbJrmPw.png","SolMusica.es@SD"],["South Park Version Original","Animation;Comedy","https://jmp2.uk/plu-63d7a8e5a9957100086bfc23.m3u8","https://images.pluto.tv/channels/63d7a8e5a9957100086bfc23/colorLogoPNG.png","SouthParkVersionOriginal.de@ES"],["SpektraTV (720p)","Music","https://cloudvideo.servers10.com:8081/8026/tracks-v1a1/index.m3u8","https://i.imgur.com/0zCt8e4.png","SpektraTV.es@SD"],["Squirrel 2 (576p)","Series","https://squirrel.cdn.plenitas.pro/squirreldos/hls/master.m3u8","https://i.imgur.com/BDv4ubA.png","Squirrel2.es@SD"],["Squirrel (576p)","Movies;Series","https://squirrel.cdn.plenitas.pro/squirrel-es/hls/master.m3u8","https://i.imgur.com/9y8VcBr.png","Squirrel.es@SD"],["SX3 (1080p) [Geo-blocked]","Animation;Kids;Public","https://directes-tv-cat.3catdirectes.cat/live-content/super3-hls/master.m3u8","https://upload.wikimedia.org/wikipedia/commons/thumb/0/01/SX3_logo.svg/960px-SX3_logo.svg.png","SX3.es@SD"],["Tac12 Camp de Tarragona (1080p)","General","https://ingest3-video.streaming-pro.com/tac12_ABR/stream/playlist.m3u8","https://i.imgur.com/XHOVbSu.png","Tac12CampdeTarragona.es@SD"],["Taroteame (576p)","Religious","https://5d2733224ac48.streamlock.net/taroteame/tarot_web/playlist.m3u8","","Taroteame.es@SD"],["TBN Espana (576p)","Religious","https://edge.xn--tbnespaa-j3a.es/LiveApp/streams/tbnlive.m3u8","https://i.imgur.com/oGvsUH9.png","TBNEspana.es@SD"],["TEF Eivissa i Formentera","General","https://tef.servertv.online:3268/live/teflive.m3u8","https://i.imgur.com/WVVIDoA.png","TEFEivissaiFormentera.es@SD"],["Tele 7 Bizkaia (720p)","General","https://ingest2-video.streaming-pro.com/tele7_ABR/stream/playlist.m3u8","https://i.imgur.com/JcuV9ZE.png","Tele7Bizkaia.es@SD"],["Tele Elx (1080p)","General","https://tvdirecto.teleelx.es/stream/teleelx.m3u8","https://i.imgur.com/w5NTWpl.png","TeleElx.es@SD"],["Tele Safor (720p) [Not 24/7]","General","https://video.telesafor.com/hls/video.m3u8","https://i.imgur.com/EowJfr0.png","TeleSafor.es@SD"],["TeleBilbao (384p)","General","https://tbilbo.dyndns.org/hls/stream.m3u8","https://i.imgur.com/x2HmBq1.png","TeleBilbao.es@SD"],["Teledeporte (720p) [Geo-blocked]","Sports","https://rtvelivestream.rtve.es/rtvesec/tdp/tdp_main.m3u8","https://i.ibb.co/0jxLdjnY/TDP.png","Teledeporte.es@SD"],["Teleganes (720p)","General","https://nlb2-live.emitstream.com/hls/5z6oj7ziwxzfnj78vg2m/master.m3u8","https://i.imgur.com/BXyplMX.png","Teleganes.es@SD"],["Telemadrid HD (1080p)","General;Public","https://live.telemadrid.cross-media.es/6389770581112/eu-central-1/6416060453001/eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJob3N0IjoiajI5YjgyLmVncmVzcy5haGc3NmwiLCJhY2NvdW50X2lkIjoiNjQxNjA2MDQ1MzAwMSIsImVobiI6ImxpdmUudGVsZW1hZHJpZC5jcm9zcy1tZWRpYS5lcyIsImlzcyI6ImJsaXZlLXBsYXliYWNrLXNvdXJjZS1hcGkiLCJzdWIiOiJwYXRobWFwdG9rZW4iLCJhdWQiOlsiNjQxNjA2MDQ1MzAwMSJdLCJqdGkiOiI2Mzg5NzcwNTgxMTEyIn0.kqriAMUkHT6m0V6wkCHJum_EUyL4PAi1zJMKlfmYHEU/playlist-hls.m3u8","https://upload.wikimedia.org/wikipedia/commons/thumb/7/71/TeleMadrid.svg/960px-TeleMadrid.svg.png","Telemadrid.es@HD"],["Telemadrid INT (720p)","General","https://live.telemadrid.cross-media.es/6389768804112/eu-central-1/6416060453001/eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJob3N0IjoiajI5YjgyLmVncmVzcy5haGc3NmwiLCJhY2NvdW50X2lkIjoiNjQxNjA2MDQ1MzAwMSIsImVobiI6ImxpdmUudGVsZW1hZHJpZC5jcm9zcy1tZWRpYS5lcyIsImlzcyI6ImJsaXZlLXBsYXliYWNrLXNvdXJjZS1hcGkiLCJzdWIiOiJwYXRobWFwdG9rZW4iLCJhdWQiOlsiNjQxNjA2MDQ1MzAwMSJdLCJqdGkiOiI2Mzg5NzY4ODA0MTEyIn0.BFiWvnDeEhA-nK2xb_GTgSA9SW3E72vcdXuGHYkLx2U/playlist-hls.m3u8","https://upload.wikimedia.org/wikipedia/commons/thumb/a/aa/TeleMadrid_INT_Logo.jpg/960px-TeleMadrid_INT_Logo.jpg","TelemadridINT.es@SD"],["Telemino (1080p)","General","https://laregionlive.flumotion.cloud/laregionlive/smil:channel1.smil/playlist.m3u8","https://i.imgur.com/8hWehAQ.png","Telemino.es@SD"],["Telemotril (1080p)","Undefined","https://video.telemotril.com/telemotril-channel-1/index.m3u8","https://i.imgur.com/4nspLHb.png","Telemotril.es@SD"],["Teleonuba (1080p)","General","https://5f71743aa95e4.streamlock.net:1936/Teleonuba/endirecto/playlist.m3u8","https://i.imgur.com/cHMfmO7.png","Teleonuba.es@SD"],["TeleRibera (720p) [Not 24/7]","General","https://video1.lhdserver.es/teleribera/live.m3u8","https://pbs.twimg.com/profile_images/780539549239902208/g2MfVVuY_400x400.jpg","TeleRibera.es@SD"],["TeleVigo (1080p) [Not 24/7]","General","https://cloud.fastchannel.es/mic/manifiest/hls/televigo/televigo.m3u8","https://i.imgur.com/4iVmlFa.png","TeleVigo.es@SD"],["Television Aranda de Duero (720p)","General","https://cloud.streamingconnect.tv/hls/telearanda/telearanda.m3u8","https://i.imgur.com/FwIIdKG.png","TelevisionArandadeDuero.es@SD"],["Television Canaria (1080p)","General;Public","https://rtvclive.flumotion.cloud/rtvc1live/smil:channel1PRG.smil/playlist.m3u8","https://rtvc.es/archivos/2020/03/logo-mobilretina.png","TelevisionCanaria.es@SD"],["Television Consciente (1080p)","Religious","https://cdn318.fractalmedia.es/318/live/hls/tvc/master.m3u8","https://i.imgur.com/6QVHKPw.png","TelevisionConsciente.es@SD"],["Television de San Vicente (1080p)","General","https://emision.arpamedia.es:4343/hls/tvsanvicenteweb.m3u8","https://i.imgur.com/oLnrf0d.png","TelevisiondeSanVicente.es@SD"],["Tenerife Plus TV (1080p)","General","https://k20.usastreams.com:8081/tenerifeplus/index.m3u8","https://www.tenerifeplus.tv/assets/logo/tfplus.svg","TenerifePlusTV.es@Main"],["The Pet Collective Spain (720p)","Family","https://the-pet-collective-international-es.samsung.wurl.tv/playlist.m3u8","https://i.imgur.com/yH7n2dF.png","ThePetCollective.us@Spain"],["Tito TV (720p)","Music","https://cloud.tvomix.com/TITOTV/index.m3u8","https://tvomix.com/Logos/Titotv.png","TitoTV.es@HD"],["Todo Novelas (1080p)","Series","https://dtsszjrztq9ti.cloudfront.net/v1/master/3722c60a815c199d9c0ef36c5b73da68a62b09d1/cc-yshah5p4v45g1/ToDoNovelas_ES.m3u8","https://i.imgur.com/NuYwGok.png","TodoNovelas.es@SD"],["Torrevision Alhaurin de la Torre","General","https://cdnlivevlc.codev8.net/canaltorremolinoslive/smil:channel1.smil/playlist.m3u8","https://i.imgur.com/3Kb01OO.png","TorrevisionAlhaurindelaTorre.es@SD"],["Trece (Spain) (1080p)","Religious","https://play.cdn.enetres.net/091DB7AFBD77442B9BA2F141DCC182F5021/021/playlist.m3u8","https://upload.wikimedia.org/wikipedia/commons/thumb/c/c4/Trece.svg/960px-Trece.svg.png","Trece.es@SD"],["Tuya La Janda Television (720p)","General","https://nimble.tuyapro.es/app/tv/playlist.m3u8","https://tuyatv.com/wp-content/uploads/2023/11/Tuya-TV-La-Janda-en-directo-Online-1-400x225.png","TuyaLaJandaTelevision.es@SD"],["TV3 (Spain) (1080p) [Geo-blocked]","General;Public","https://directes3-tv-cat.3catdirectes.cat/live-content/tv3-hls/master.m3u8","https://upload.wikimedia.org/wikipedia/commons/thumb/c/cb/TV3.svg/960px-TV3.svg.png","TV3.es@SD"],["TV3CAT (1080p) [Geo-blocked]","General;Public","https://directes3-tv-es.3catdirectes.cat/live-content/tvc-hls/master.m3u8","https://upload.wikimedia.org/wikipedia/commons/thumb/9/97/TV3CAT.svg/960px-TV3CAT.svg.png","TV3CAT.es@SD"],["TV4 La Vall (1080p)","General","https://valldeuxo.gestec-video.com/hls/lavall.m3u8","https://i.imgur.com/NqjFVHp.png","TV4LaVall.es@SD"],["TV Almassora (1080p)","General","https://play.turesportmedia.com/hls/abr_tvalmassora/index.m3u8","https://i.imgur.com/syeJXGh.png","TVAlmassora.es@SD"],["TV BRICS Spanish (1080p)","General","https://espbrics.mediacdn.ru/cdn/brics/spanish/playlist.m3u8","https://i.imgur.com/vLpm8tN.png","TVBRICSSpanish.es@HD"],["TV Costa Brava (1080p)","General","https://liveingesta318.cdnmedia.tv/costabravatvlive/smil:live.smil/playlist.m3u8","https://i.imgur.com/i6EnVZa.png","TVCostaBrava.es@SD"],["TV L'Hospitalet (1080p)","General","https://liveingesta318.cdnmedia.tv/tvhospitaletlive/smil:tvhospitalet.smil/playlist.m3u8?DVR=","https://upload.wikimedia.org/wikipedia/commons/thumb/e/e4/Logotip_TV_L%27H.svg/960px-Logotip_TV_L%27H.svg.png","TVLHospitalet.es@SD"],["TV Sabadell-Valles (1080p)","General","https://ingest1-video.streaming-pro.com/canaltaronja/sabadell/playlist.m3u8","https://i.imgur.com/fSTsGbG.png","TVSabadellValles.es@SD"],["TVA (Spain) (576p)","Undefined","https://streaming007.gestec-video.com/hls/artequatreTVA.m3u8","https://i.imgur.com/aobkgrS.png","TVA.es@SD"],["TVE Internacional Europe (576p)","General;Public","https://r.eu.cdn-redge.media/livehls/oeu/mt/live/tve/live.livx/playlist.m3u8","https://i.ibb.co/RpKLCMvp/tve.png","TVEInternacionalEurope.es@SD"],["TVE Internacional Europe HD (1080p) [Geo-blocked]","General;Public","https://rtvelivestream-rtveplayplus.rtve.es/rtvesec/int/tvei_eu_main_1080.m3u8","https://i.ibb.co/RpKLCMvp/tve.png","TVEInternacionalEurope.es@HD"],["TVE Star (576p)","Series","https://rtvelivestream-rtveplayplus.rtve.es/rtvesec/int/star_main_576.m3u8","https://i.ibb.co/j98NY8Mr/starcolor.png","TVEStar.es@SD"],["TVE Star HD (1080p)","Series","https://rtvelivestream-rtveplayplus.rtve.es/rtvesec/int/star_main_1080.m3u8","https://i.ibb.co/j98NY8Mr/starcolor.png","TVEStar.es@HD"],["TVG2 (720p) [Geo-blocked]","General","https://crtvg-tvg2.flumotion.cloud/playlist.m3u8","https://i.imgur.com/yFy6gxg.png","TVG2.es@SD"],["TVG Cativos","Kids","https://crtvg-xabarinr2-schlive.flumotion.cloud/crtvglive/smil:channel7PRG.smil/playlist.m3u8","https://i.imgur.com/rS9i9RL.png","TVGCativos.es@SD"],["TVG Infantil (1080p)","Kids","https://crtvg-infantil-schlive.flumotion.cloud/crtvglive/smil:channel5PRG.smil/playlist.m3u8","https://i.imgur.com/brsE5Ow.png","TVGInfantil.es@SD"],["TVG Mira Radio Galega","General","https://crtvg-mirarg-schlive.flumotion.cloud/crtvglive/smil:channel1PRG.smil/playlist.m3u8","https://i.imgur.com/dvkzH8n.png","TVGMiraRadioGalega.es@SD"],["TVG Mocinos","Kids","https://crtvg-xabarinr3-schlive.flumotion.cloud/crtvglive/smil:channel8PRG.smil/playlist.m3u8","https://i.imgur.com/rS9i9RL.png","TVGMocinos.es@SD"],["TVG Pequerrechos","Kids","https://crtvg-xabarinr1-schlive.flumotion.cloud/crtvglive/smil:channel6PRG.smil/playlist.m3u8","https://i.imgur.com/rS9i9RL.png","TVGPequerrechos.es@SD"],["TVM Cordoba (1080p) [Not 24/7]","General","http://teledifusion.tv/cordoba/cordobalive/playlist.m3u8","https://i.imgur.com/jN5k8Ob.png","TVMCordoba.es@SD"],["TVO Jesus (720p)","Religious","https://cloud.tvomix.com/TVOJESUS/index.m3u8","https://tvomix.com/Logos/Tvojesus.png","TVOJesus.es@SD"],["TVOMIX (1080p)","Music","https://cloud.tvomix.com/TVOMIX/index.m3u8","https://ugc.production.linktr.ee/7ef61237-c46d-456b-afe3-a42ef49a979e_Mejorado2.png","TVOMIX.es@HD"],["TVR La Rioja (360p) [Not 24/7]","General","https://5924d3ad0efcf.streamlock.net/riojatv/riojatvlive/playlist.m3u8","https://i.ibb.co/nRq3YfT/Logo-Rioja-Televisi-n-S-A.png","TVRLaRioja.es@SD"],["TVReus (720p) [Not 24/7]","General","https://eu1.servers10.com:8081/8166/index.m3u8","https://i.imgur.com/Ee0C8UH.jpg","TVReus.es@SD"],["Une Vinalopo (576p) [Not 24/7]","General","https://streamingtvi.gestec-video.com/hls/unesd.m3u8","https://i.imgur.com/WpGR7RQ.png","UneVinalopo.es@SD"],["Unidad de investigacion","Undefined","https://jmp2.uk/plu-61bb2814ac085a00074309a6.m3u8","https://i.imgur.com/tc3zenG.png","Unidaddeinvestigacion.us@Spain"],["Univers TV (720p)","Entertainment","https://cloud2.streaminglivehd.com:1936/universfaller/universfaller/playlist.m3u8","https://i.imgur.com/EW2bfix.png","UniversTV.es@SD"],["Urola Telebista (416p)","General","https://5940924978228.streamlock.net/j_Directo2/mp4:j_Directo2/playlist.m3u8","https://i.imgur.com/V23bltn.png","UrolaTelebista.es@SD"],["Vaya semanita","Comedy","https://jmp2.uk/plu-5f28009b150b2500077766b8.m3u8","https://i.imgur.com/0bCLNUG.png","Vayasemanita.us@Spain"],["Ventdelnord TV (480p)","General","https://ventdelnord.tv:8080/hls/directe.m3u8","https://i.imgur.com/6sUkVOd.png","VentdelnordTV.es@SD"],["Vinx TV (1080p)","Sports","https://live.enfoque.media:5443/live/streams/vinxtv.m3u8","https://i.imgur.com/6EGV2eo.png","VinxTV.es@SD"],["Vision 6 TV (720p)","Undefined","https://streaming.proceso.info:8888/vision6-web/stream.m3u8","https://i.imgur.com/TB1wMQ7.jpg","Vision6TV.es@SD"],["VOTV Valles Oriental (1080p)","General","https://ingest2-video.streaming-pro.com/votv/streaming_web/playlist.m3u8","https://i.imgur.com/1g2Z64L.png","VOTVVallesOriental.es@SD"],["WaterBear (1080p)","Documentary;Outdoor","https://amg01415-waterbearnetwor-waterbear-samsunguk-1h0y8.amagi.tv/playlist/amg01415-waterbearnetwor-waterbear-samsunguk/playlist.m3u8","https://framerusercontent.com/images/41VQQ7F0fYlp1MX1N4Ixog5QnPI.png","WaterBear.ch@SD"],["Xaloa Telebista (1080p)","General","https://streaming.mediacast.pro/live/xaloa/playlist.m3u8","https://i.imgur.com/buitZQD.png","XaloaTelebista.es@SD"],["XPTV1 (720p)","Music","https://janus.xpbroadcasting.com:8443/hls/xptv1.m3u8","https://i.imgur.com/Ty7GkoN.png","XPTV1.es@SD"],["XPTV2 (720p)","Entertainment","https://janus.xpbroadcasting.com:8443/hls/xptv2.m3u8","https://i.imgur.com/74Z8ATB.png","XPTV2.es@SD"],["XPTV US (720p)","Series","https://janus.xpbroadcasting.com:8443/hls/xptvUS.m3u8","https://i.imgur.com/1m7kDmc.png","XPTVUS.es@SD"]]};
 
-        <a class="card" style="--c:#c21837;--c1:#8f0f28;--c2:#e83a55" data-cat="radio" href="https://rne.panchomira.es/" target="_blank" rel="noopener">
-          <span class="card-top">
-            <span class="meta"><span class="num">12</span> — Radio y televisión</span>
-            <span class="icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/></svg>
-            </span>
-          </span>
-          <span class="name">RNE Radio</span>
-          <span class="desc">Las emisoras de RNE, cámaras de estudio y canales TVE.</span>
-          <span class="card-foot">
-            <span class="url">rne.panchomira.es</span>
-            <span class="open">Abrir<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
-          </span>
-        </a>
+var state = {
+  lists: [],            // {id,name,source,url,epgUrl,channels:[ch]}
+  activeListId: null,
+  view: "all",          // all | fav | recent
+  favs: {},             // key -> channel
+  recents: [],          // channels, most recent first
+  current: null,        // channel playing / selected
+  shown: 250,
+  autoSkip: false,
+  epg: {},              // tvgId -> [{start,end,title}]
+  seq: 0
+};
+function chKey(ch){ return ch.name + "|" + ch.url; }
+function esc(s){ return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){
+  return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
+var toastTimer = null;
+function toast(msg){
+  var t = $("toast"); t.textContent = msg; t.classList.add("on");
+  clearTimeout(toastTimer); toastTimer = setTimeout(function(){ t.classList.remove("on"); }, 3200);
+}
 
-        <a class="card" style="--c:#9a3412;--c1:#431407;--c2:#ea580c" data-cat="produccion" href="https://voz.panchomira.es/" target="_blank" rel="noopener">
-          <span class="card-top">
-            <span class="meta"><span class="num">13</span> — Voz · Idiomas</span>
-            <span class="icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5c-1.5 0-3-.4-4.2-1.1L3 20l1.1-5.3A8.5 8.5 0 1 1 21 11.5Z"/><path d="M8 10v3M11 8.5v6M14 10v3" stroke="#fed7aa"/></svg>
-            </span>
-          </span>
-          <span class="name">Cambia mi voz</span>
-          <span class="desc">Háblale y te lo devuelve con otra voz, también en otro idioma.</span>
-          <span class="card-foot">
-            <span class="url">voz.panchomira.es</span>
-            <span class="open">Abrir<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
-          </span>
-        </a>
+/* ---------- Análisis de listas M3U ---------- */
+function parseM3U(text, listName){
+  var channels = [], epgUrl = "";
+  var lines = String(text || "").replace(/^\uFEFF/, "").split(/\r?\n/);
+  var pending = null;
+  for (var i = 0; i < lines.length; i++){
+    var line = lines[i].trim();
+    if (!line) continue;
+    if (line.indexOf("#EXTM3U") === 0){
+      var m = line.match(/(?:x-tvg-url|url-tvg)="([^"]+)"/i);
+      if (m) epgUrl = m[1].split(",")[0].trim();
+      continue;
+    }
+    if (line.indexOf("#EXTINF") === 0){
+      var attr = function(k){
+        var mm = line.match(new RegExp(k + '="([^"]*)"', "i"));
+        return mm ? mm[1] : "";
+      };
+      var name = "";
+      var q = line.lastIndexOf('",');
+      if (q >= 0) name = line.slice(q + 2).trim();
+      else { var c = line.indexOf(","); name = c >= 0 ? line.slice(c + 1).trim() : ""; }
+      pending = {
+        name: name || attr("tvg-name") || "Canal sin nombre",
+        logo: attr("tvg-logo"), group: attr("group-title") || "Sin grupo",
+        tvgId: attr("tvg-id"), url: "", listName: listName
+      };
+      continue;
+    }
+    if (line.indexOf("#EXTGRP:") === 0){
+      if (pending) pending.group = line.slice(8).trim() || pending.group;
+      continue;
+    }
+    if (line.charAt(0) === "#") continue;
+    // Línea de URL
+    if (pending){ pending.url = line; channels.push(pending); pending = null; }
+    else if (/^https?:\/\//i.test(line)){
+      var host = line.replace(/^https?:\/\//i, "").split("/")[0];
+      channels.push({ name: host, logo:"", group:"Sin grupo", tvgId:"", url:line, listName:listName });
+    }
+  }
+  return { channels: channels, epgUrl: epgUrl };
+}
 
-        <a class="card" style="--c:#0369a1;--c1:#082f49;--c2:#0284c7" data-cat="tv" href="https://codecs.panchomira.es/" target="_blank" rel="noopener">
-          <span class="card-top">
-            <span class="meta"><span class="num">14</span> — Vídeo y audio · Códecs</span>
-            <span class="icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="7.5" height="14" rx="1.5"/><rect x="13.5" y="5" width="7.5" height="14" rx="1.5"/><path d="m5.9 9.6 3.2 2.4-3.2 2.4Z" fill="#7dd3fc" stroke="none"/><path d="M16 10v4M17.8 8.5v7M19.6 10.5v3" stroke="#fda4af"/></svg>
-            </span>
-          </span>
-          <span class="name">Comparador de códecs</span>
-          <span class="desc">Vídeo y audio cara a cara, con recomendador</span>
-          <span class="card-foot">
-            <span class="url">codecs.panchomira.es</span>
-            <span class="open">Abrir<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
-          </span>
-        </a>
+function addList(name, parsed, source, url, silent){
+  if (!parsed.channels.length){ toast("Esa lista no trae canales reconocibles."); return null; }
+  if (url){
+    var dup = state.lists.filter(function(l){ return l.url === url; })[0];
+    if (dup){
+      dup.channels = parsed.channels; dup.epgUrl = parsed.epgUrl || dup.epgUrl;
+      state.activeListId = dup.id; state.view = "all"; syncViewButtons(); state.shown = 250;
+      renderLists(); renderGroups(); renderChannels();
+      if (!silent) toast(name + ": " + parsed.channels.length + " canales cargados.");
+      return dup;
+    }
+  }
+  var list = { id: ++state.seq, name: name, source: source, url: url || "",
+               epgUrl: parsed.epgUrl || "", channels: parsed.channels };
+  state.lists.push(list);
+  state.activeListId = list.id;
+  state.view = "all"; syncViewButtons();
+  state.shown = 250;
+  renderLists(); renderGroups(); renderChannels();
+  if (!silent) toast(name + ": " + parsed.channels.length + " canales cargados.");
+  return list;
+}
+function activeList(){
+  for (var i = 0; i < state.lists.length; i++)
+    if (state.lists[i].id === state.activeListId) return state.lists[i];
+  return state.lists[0] || null;
+}
+function removeList(id){
+  state.lists = state.lists.filter(function(l){ return l.id !== id; });
+  if (state.activeListId === id)
+    state.activeListId = state.lists.length ? state.lists[state.lists.length - 1].id : null;
+  renderLists(); renderGroups(); renderChannels();
+}
 
-        <a class="card" style="--c:#be123c;--c1:#4c0519;--c2:#e11d48" data-cat="produccion" href="https://silencios.panchomira.es/" target="_blank" rel="noopener">
-          <span class="card-top">
-            <span class="meta"><span class="num">15</span> — Vídeo y podcast · Cortes</span>
-            <span class="icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6" r="2.6"/><circle cx="6" cy="18" r="2.6"/><path d="M8.2 7.6 20 16.5M8.2 16.4 20 7.5"/><path d="M12 3.5v3M12 17.5v3" stroke="#fda4af" stroke-dasharray="1.6 2.2"/></svg>
-            </span>
-          </span>
-          <span class="name">Eliminador de silencios</span>
-          <span class="desc">Quita pausas muertas de vídeo y podcast</span>
-          <span class="card-foot">
-            <span class="url">silencios.panchomira.es</span>
-            <span class="open">Abrir<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
-          </span>
-        </a>
 
-        <a class="card" style="--c:#6d28d9;--c1:#2e1065;--c2:#8b5cf6" data-cat="estudio" href="https://espacial.panchomira.es/" target="_blank" rel="noopener">
-          <span class="card-top">
-            <span class="meta"><span class="num">16</span> — Audio · HRTF 3D</span>
-            <span class="icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.1"/><ellipse cx="12" cy="12" rx="9.2" ry="4" transform="rotate(-22 12 12)"/><circle cx="19.6" cy="8.2" r="1.7" fill="#fbbf24" stroke="none"/><circle cx="4.6" cy="15.6" r="1.3" fill="#67e8f9" stroke="none"/></svg>
-            </span>
-          </span>
-          <span class="name">Audio espacial 3D</span>
-          <span class="desc">Fuentes sonoras orbitando tu cabeza, HRTF</span>
-          <span class="card-foot">
-            <span class="url">espacial.panchomira.es</span>
-            <span class="open">Abrir<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
-          </span>
-        </a>
+/* ---------- Red con tiempo límite y hls.js bajo demanda ---------- */
+function fetchTimeout(url, ms){
+  if (!window.AbortController) return fetch(url, { cache: "no-store" });
+  var ctl = new AbortController();
+  var t = setTimeout(function(){ ctl.abort(); }, ms || 15000);
+  return fetch(url, { cache: "no-store", signal: ctl.signal }).then(function(r){
+    clearTimeout(t); return r;
+  }, function(e){ clearTimeout(t); throw e; });
+}
+var hlsPromise = null;
+function loadHls(){
+  if (window.Hls) return Promise.resolve(window.Hls);
+  if (hlsPromise) return hlsPromise;
+  var cdns = [
+    "https://cdn.jsdelivr.net/npm/hls.js@1.5.17/dist/hls.min.js",
+    "https://cdnjs.cloudflare.com/ajax/libs/hls.js/1.5.17/hls.min.js",
+    "https://unpkg.com/hls.js@1.5.17/dist/hls.min.js"
+  ];
+  hlsPromise = new Promise(function(resolve, reject){
+    (function next(i){
+      if (i >= cdns.length){ hlsPromise = null; reject(new Error("hls.js no disponible")); return; }
+      var sc = document.createElement("script");
+      sc.src = cdns[i]; sc.async = true;
+      var t = setTimeout(function(){ sc.remove(); next(i + 1); }, 8000);
+      sc.onload = function(){ clearTimeout(t); window.Hls ? resolve(window.Hls) : next(i + 1); };
+      sc.onerror = function(){ clearTimeout(t); sc.remove(); next(i + 1); };
+      document.head.appendChild(sc);
+    })(0);
+  });
+  return hlsPromise;
+}
 
-        <a class="card" style="--c:#0e7490;--c1:#083344;--c2:#06b6d4" data-cat="produccion" href="https://transcriptor.panchomira.es/" target="_blank" rel="noopener">
-          <span class="card-top"><span class="meta"><span class="num">17</span> — Audio · Texto</span><span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/></svg></span></span>
-          <span class="name">Transcriptor de crónicas</span>
-          <span class="desc">Pasa tus audios a texto con marcas de tiempo, en tu dispositivo.</span>
-          <span class="card-foot"><span class="url">transcriptor.panchomira.es</span><span class="open">Abrir<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></span>
-        </a>
+/* ---------- Carga remota ---------- */
+function fetchList(name, url, btn, silent){
+  if (btn) btn.disabled = true;
+  if (!silent) toast("Cargando " + name + "…");
+  return fetchTimeout(url, 20000).then(function(r){
+    if (!r.ok) throw new Error("HTTP " + r.status);
+    return r.text();
+  }).then(function(text){
+    var list = addList(name, parseM3U(text, name), "url", url, silent);
+    if (list) closeDlg();
+    return list;
+  }).catch(function(e){
+    if (!silent) toast("No se pudo cargar «" + name + "» (" + e.message + "). Si es CORS, súbela como archivo o pega su texto.");
+    return null;
+  }).then(function(r){ if (btn) btn.disabled = false; return r; });
+}
 
-        <a class="card" style="--c:#0891b2;--c1:#164e63;--c2:#f59e0b" data-cat="tecnicas" href="https://audio.panchomira.es/" target="_blank" rel="noopener">
-          <span class="card-top"><span class="meta"><span class="num">18</span> — Audio · Canales L/R</span><span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10v4h3l5 4V6l-5 4Z"/><path d="M15 9a4 4 0 0 1 0 6M18 6a8 8 0 0 1 0 12"/></svg></span></span>
-          <span class="name">Prueba de audio</span>
-          <span class="desc">Comprueba canal izquierdo y derecho con tono, música y envolvente simulado.</span>
-          <span class="card-foot"><span class="url">audio.panchomira.es</span><span class="open">Abrir<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></span>
-        </a>
+/* ---------- Pintado: listas, grupos, canales ---------- */
+function renderLists(){
+  var bar = $("listsBar");
+  if (!state.lists.length){
+    bar.innerHTML = '<span class="lab">Sin listas</span>' +
+      '<button class="preset" data-preset="0">＋ España en abierto</button>' +
+      '<button class="preset" data-preset="1">＋ En español</button>' +
+      '<button class="preset" id="newsmaxChip">＋ Newsmax suelto</button>';
+  } else {
+    var html = '<span class="lab">Tus listas</span>';
+    state.lists.forEach(function(l){
+      html += '<span class="listchip' + (l.id === state.activeListId ? " active" : "") + '">' +
+        '<button data-list="' + l.id + '" style="border:0;background:none;padding:4px 0;font-weight:650">' +
+        esc(l.name) + ' <span class="n">' + l.channels.length + '</span></button>' +
+        (l.url ? '<button class="x" data-reload="' + l.id + '" title="Recargar lista" aria-label="Recargar ' + esc(l.name) + '">↻</button>' : "") +
+        '<button class="x" data-remove="' + l.id + '" title="Quitar lista" aria-label="Quitar ' + esc(l.name) + '">✕</button></span>';
+    });
+    var al = activeList();
+    if (al && al.epgUrl)
+      html += '<button class="preset" id="epgBtn">＋ Guía EPG de ' + esc(al.name) + '</button>';
+    bar.innerHTML = html;
+  }
+  bar.querySelectorAll("[data-list]").forEach(function(b){
+    b.onclick = function(){ state.activeListId = +b.dataset.list; state.view = "all";
+      syncViewButtons(); state.shown = 250; renderLists(); renderGroups(); renderChannels(); };
+  });
+  bar.querySelectorAll("[data-remove]").forEach(function(b){
+    b.onclick = function(){ removeList(+b.dataset.remove); };
+  });
+  bar.querySelectorAll("[data-reload]").forEach(function(b){
+    b.onclick = function(){
+      var l = state.lists.filter(function(x){ return x.id === +b.dataset.reload; })[0];
+      if (!l) return;
+      b.disabled = true;
+      fetch(l.url, { cache:"no-store" }).then(function(r){ return r.text(); }).then(function(t){
+        var p = parseM3U(t, l.name);
+        if (p.channels.length){ l.channels = p.channels; l.epgUrl = p.epgUrl || l.epgUrl; }
+        renderLists(); renderGroups(); renderChannels();
+        toast(l.name + " recargada: " + l.channels.length + " canales.");
+      }).catch(function(){ toast("No se pudo recargar " + l.name + "."); })
+        .then(function(){ b.disabled = false; });
+    };
+  });
+  bar.querySelectorAll("[data-preset]").forEach(function(b){
+    b.onclick = function(){ var p = PRESETS[+b.dataset.preset]; fetchList(p.name, p.url, b); };
+  });
+  var nm = $("newsmaxChip"); if (nm) nm.onclick = function(){ addSingle(NEWSMAX.name, NEWSMAX.url, NEWSMAX.group, true); };
+  var eb = $("epgBtn"); if (eb) eb.onclick = function(){ loadEPG(activeList(), eb); };
+}
 
-        <a class="card" style="--c:#b45309;--c1:#451a03;--c2:#d97706" data-cat="tecnicas" href="https://bitrate.panchomira.es/" target="_blank" rel="noopener">
-          <span class="card-top">
-            <span class="meta"><span class="num">19</span> — Vídeo · Almacenamiento</span>
-            <span class="icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="5.5" y="3" width="13" height="18" rx="2"/><path d="M8.5 7.5h7" stroke="#fde68a"/><path d="M8.8 11.5h.01M12 11.5h.01M15.2 11.5h.01M8.8 14.8h.01M12 14.8h.01M15.2 14.8h.01M8.8 18h.01M12 18h.01" stroke-width="2.6"/><path d="M14.4 18h1.6"/></svg>
-            </span>
-          </span>
-          <span class="name">Calculadora de bitrate</span>
-          <span class="desc">Cuánto ocupa tu vídeo y qué tarjeta necesitas</span>
-          <span class="card-foot">
-            <span class="url">bitrate.panchomira.es</span>
-            <span class="open">Abrir<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
-          </span>
-        </a>
+function renderGroups(){
+  var sel = $("groupSel"), keep = sel.value, counts = {}, order = [];
+  var al = activeList();
+  if (al) al.channels.forEach(function(ch){
+    if (!(ch.group in counts)){ counts[ch.group] = 0; order.push(ch.group); }
+    counts[ch.group]++;
+  });
+  order.sort(function(a,b){ return counts[b] - counts[a]; });
+  sel.innerHTML = '<option value="">Todos los grupos' + (al ? " (" + al.channels.length + ")" : "") + "</option>" +
+    order.map(function(g){
+      return '<option value="' + esc(g) + '">' + esc(g) + " (" + counts[g] + ")</option>";
+    }).join("");
+  sel.value = (keep in counts) ? keep : "";
+}
 
-        <a class="card" style="--c:#334155;--c1:#020617;--c2:#64748b" data-cat="produccion" href="https://teleprompter.panchomira.es/" target="_blank" rel="noopener">
-          <span class="card-top">
-            <span class="meta"><span class="num">20</span> — Estudio · Modo espejo</span>
-            <span class="icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4" width="17" height="13" rx="2"/><path d="M7 8h8M7 11h10" stroke="#fbbf24"/><path d="M7 14h5.5"/><path d="m17.8 13.2 1.4 1.3-1.4 1.3" stroke="#fbbf24"/><path d="M12 17v3M8 20.5h8"/></svg>
-            </span>
-          </span>
-          <span class="name">Teleprompter</span>
-          <span class="desc">Lee tu crónica con velocidad y modo espejo</span>
-          <span class="card-foot">
-            <span class="url">teleprompter.panchomira.es</span>
-            <span class="open">Abrir<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
-          </span>
-        </a>
+function visibleChannels(){
+  var base;
+  if (state.view === "fav") base = Object.keys(state.favs).map(function(k){ return state.favs[k]; });
+  else if (state.view === "recent") base = state.recents.slice();
+  else { var al = activeList(); base = al ? al.channels.slice() : []; }
+  var g = $("groupSel").value;
+  if (g && state.view === "all") base = base.filter(function(ch){ return ch.group === g; });
+  var q = $("q").value.trim().toLowerCase();
+  if (q) base = base.filter(function(ch){
+    return (ch.name + " " + ch.group + " " + (ch.listName || "")).toLowerCase().indexOf(q) >= 0;
+  });
+  if ($("sortSel").value === "az")
+    base.sort(function(a,b){ return a.name.localeCompare(b.name, "es"); });
+  return base;
+}
 
-        <a class="card" style="--c:#2563eb;--c1:#172554;--c2:#38bdf8" data-cat="tecnicas" href="https://p2p.panchomira.es/" target="_blank" rel="noopener">
-          <span class="card-top"><span class="meta"><span class="num">21</span> — Archivos · P2P</span><span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h7l5 5v13H7Z"/><path d="M14 3v5h5M10 16l4-4M10 12h4v4"/></svg></span></span>
-          <span class="name">Envío de archivos P2P</span>
-          <span class="desc">Envía archivos directos entre dispositivos, sin subirlos a ningún servidor.</span>
-          <span class="card-foot"><span class="url">p2p.panchomira.es</span><span class="open">Abrir<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></span>
-        </a>
+function initials(name){
+  var w = name.replace(/[^\p{L}\p{N} ]/gu, " ").trim().split(/\s+/).filter(Boolean);
+  return ((w[0] || "?").charAt(0) + (w[1] ? w[1].charAt(0) : "")).toUpperCase();
+}
+function epgFor(ch){
+  if (!ch.tvgId || !state.epg[ch.tvgId]) return null;
+  var now = Date.now(), list = state.epg[ch.tvgId], cur = null, next = null;
+  for (var i = 0; i < list.length; i++){
+    if (list[i].start <= now && now < list[i].end) cur = list[i];
+    else if (list[i].start > now){ next = list[i]; break; }
+  }
+  return (cur || next) ? { cur: cur, next: next } : null;
+}
+function fmtTime(ts){
+  var d = new Date(ts);
+  return ("0" + d.getHours()).slice(-2) + ":" + ("0" + d.getMinutes()).slice(-2);
+}
 
-        <a class="card wide" style="--c:#7c3aed;--c1:#2e1065;--c2:#db2777" data-cat="tecnicas" href="https://compresor.panchomira.es/" target="_blank" rel="noopener">
-          <span class="card-top"><span class="meta"><span class="num">22</span> — Archivos · Compresión</span><span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4H4v5M15 4h5v5M9 20H4v-5M15 20h5v-5"/><rect x="9" y="9" width="6" height="6" rx="1"/></svg></span></span>
-          <span class="name">Compresor total</span>
-          <span class="desc">Comprime audio, vídeo, imagen, texto y PDF sin marca de agua.</span>
-          <span class="card-foot"><span class="url">compresor.panchomira.es</span><span class="open">Abrir<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></span>
-        </a>
+function renderChannels(){
+  var list = visibleChannels();
+  var box = $("chList");
+  $("chCount").textContent = list.length + (list.length === 1 ? " canal" : " canales");
+  if (!list.length){
+    var msg = state.view === "fav"
+      ? "<b>Aún no tienes favoritos</b>Pulsa la estrella ★ de un canal y quedará aquí."
+      : state.view === "recent"
+      ? "<b>Nada visto todavía</b>Los canales que reproduzcas aparecerán aquí."
+      : !state.lists.length
+      ? "<b>Carga tu primera lista</b>Usa «Añadir lista»: una libre de un toque, tu URL, un archivo o tu cuenta Xtream."
+      : "<b>Sin resultados</b>Prueba con otra búsqueda u otro grupo.";
+    box.innerHTML = '<div class="empty">' + msg + "</div>";
+    return;
+  }
+  var slice = list.slice(0, state.shown);
+  var html = slice.map(function(ch, i){
+    var isCur = state.current && chKey(state.current) === chKey(ch);
+    var fav = !!state.favs[chKey(ch)];
+    var ep = epgFor(ch);
+    var sub = ep && ep.cur
+      ? fmtTime(ep.cur.start) + " · " + ep.cur.title
+      : ch.group + (state.view !== "all" && ch.listName ? " · " + ch.listName : "");
+    return '<div class="ch' + (isCur ? " playing" : "") + '" data-i="' + i + '" role="button" tabindex="0" aria-label="Ver ' + esc(ch.name) + '">' +
+      '<span class="logo">' + (ch.logo
+        ? '<img loading="lazy" referrerpolicy="no-referrer" src="' + esc(ch.logo) + '" alt="">'
+        : esc(initials(ch.name))) + "</span>" +
+      '<span class="meta"><span class="name">' + esc(ch.name) + '</span><br>' +
+      '<span class="grp">' + esc(sub) + "</span></span>" +
+      '<span class="eq" aria-hidden="true"><i></i><i></i><i></i></span>' +
+      '<button class="fav" data-fav="' + i + '" aria-pressed="' + fav + '" aria-label="Favorito ' + esc(ch.name) + '">' +
+      (fav ? "★" : "☆") + "</button></div>";
+  }).join("");
+  if (list.length > state.shown)
+    html += '<button class="more" id="moreBtn">Mostrar más (' + (list.length - state.shown) + " restantes)</button>";
+  box.innerHTML = html;
+  box.querySelectorAll(".ch").forEach(function(row){
+    var ch = slice[+row.dataset.i];
+    row.onclick = function(e){ if (!e.target.closest(".fav")) playChannel(ch); };
+    row.onkeydown = function(e){ if (e.key === "Enter" || e.key === " "){ e.preventDefault(); playChannel(ch); } };
+  });
+  box.querySelectorAll("[data-fav]").forEach(function(b){
+    b.onclick = function(e){ e.stopPropagation(); toggleFav(slice[+b.dataset.fav]); };
+  });
+  box.querySelectorAll(".logo img").forEach(function(img){
+    img.onerror = function(){
+      var row = img.closest(".ch"), ch = slice[+row.dataset.i];
+      img.parentNode.textContent = initials(ch.name);
+    };
+  });
+  var more = $("moreBtn");
+  if (more) more.onclick = function(){ state.shown += 400; renderChannels(); };
+}
+function toggleFav(ch){
+  var k = chKey(ch);
+  if (state.favs[k]) delete state.favs[k]; else state.favs[k] = ch;
+  syncFavNow(); renderChannels();
+}
+/* ---------- Reproducción ---------- */
+var hls = null, netRetries = 0, mediaRecovered = false, skipTimer = null;
 
-        <a class="card" style="--c:#0077cc;--c1:#04263f;--c2:#19a7ff" data-cat="tv" href="https://listas.panchomira.es/" target="_blank" rel="noopener">
-          <span class="card-top"><span class="meta"><span class="num">23</span> — IPTV · Listas</span><span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h13M8 12h13M8 18h13"/><circle cx="4" cy="6" r="1" fill="currentColor"/><circle cx="4" cy="12" r="1" fill="currentColor"/><circle cx="4" cy="18" r="1" fill="currentColor"/></svg></span></span>
-          <span class="name">Conversor de listas IPTV</span>
-          <span class="desc">Convierte entre M3U, M3U8, PLS, XSPF, JSON, CSV y Enigma2 para tu Vu+.</span>
-          <span class="card-foot"><span class="url">listas.panchomira.es</span><span class="open">Abrir<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></span>
-        </a>
+function setState(txt){ $("stateBadge").textContent = txt; }
+function showErr(title, text){
+  $("errTitle").textContent = title;
+  $("errText").textContent = text;
+  $("errBox").classList.add("on");
+  setState("Sin señal");
+  $("spinner").classList.remove("on");
+  if (state.autoSkip && state.current){
+    clearTimeout(skipTimer);
+    toast("Canal caído, pasando al siguiente…");
+    skipTimer = setTimeout(function(){ zap(1); }, 1600);
+  }
+}
+function hideErr(){ $("errBox").classList.remove("on"); clearTimeout(skipTimer); }
 
-        <a class="card" style="--c:#4338ca;--c1:#1e1b4b;--c2:#06b6d4" data-cat="tv" href="https://reproductor.panchomira.es/" target="_blank" rel="noopener">
-          <span class="card-top"><span class="meta"><span class="num">24</span> — IPTV · Reproductor</span><span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="m10.2 9.3 4.8 2.7-4.8 2.7Z" fill="#67e8f9" stroke="none"/></svg></span></span>
-          <span class="name">Reproductor IPTV</span>
-          <span class="desc">Reproduce tus listas IPTV directamente en el navegador.</span>
-          <span class="card-foot"><span class="url">reproductor.panchomira.es</span><span class="open">Abrir<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></span>
-        </a>
+function resetTrackSelectors(){
+  $("qualitySel").innerHTML = '<option value="-1">Automática</option>';
+  $("audioSel").innerHTML = '<option value="-1">Por defecto</option>';
+  $("subsSel").innerHTML = '<option value="-1">Desactivados</option>';
+  $("stats").textContent = "";
+}
+function destroyHls(){
+  if (hls){ try { hls.destroy(); } catch(e){} hls = null; }
+  video.removeAttribute("src");
+  try { video.load(); } catch(e){}
+}
 
-        <a class="card wide" style="--c:#c2520f;--c1:#0b2a4a;--c2:#128a96" data-cat="cultura" href="https://agenda.panchomira.es/" target="_blank" rel="noopener">
-          <span class="card-top">
-            <span class="meta"><span class="num">25</span> — Cultura · Alicante</span>
-            <span class="icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="16" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path d="M15.5 18.2v-4.6l3-1v4.6" stroke="#ffb37e"/><circle cx="13.8" cy="18.2" r="1.7" fill="#ffb37e" stroke="none"/><circle cx="16.8" cy="17.2" r="1.7" fill="#ffb37e" stroke="none"/></svg>
-            </span>
-          </span>
-          <span class="name">Agenda de ocio y cultura de Alicante y provincia</span>
-          <span class="desc">Conciertos y actos artísticos en los 141 pueblos de la provincia, actualizada cada día.</span>
-          <span class="card-foot">
-            <span class="url">agenda.panchomira.es</span>
-            <span class="open">Abrir<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
-          </span>
-        </a>
-            </div>
+function playChannel(ch){
+  state.current = ch;
+  netRetries = 0; mediaRecovered = false;
+  hideErr(); resetTrackSelectors();
+  // Recientes
+  state.recents = [ch].concat(state.recents.filter(function(c){ return chKey(c) !== chKey(ch); })).slice(0, 40);
+  // Cabecera
+  $("nowName").textContent = ch.name;
+  $("nowSub").textContent = ch.group + (ch.listName ? " · " + ch.listName : "");
+  $("nowUrl").textContent = ch.url;
+  $("urlRow").hidden = false;
+  $("bigPlay").hidden = true;
+  $("liveBadge").classList.remove("on");
+  setState("Cargando…");
+  $("spinner").classList.add("on");
+  syncFavNow(); renderEpgNow(); renderChannels();
+  if (window.innerWidth <= 900)
+    $("videoWrap").scrollIntoView({ behavior: "smooth", block: "start" });
 
-      <footer>
-        <span>panchomira.es</span>
-        <span>Cada app se abre en una pestaña nueva</span>
-      </footer>
-      <p class="credit">Creado por © panchomira</p>
-    </main>
-    <script>
-      (function () {
-        var el = document.getElementById("fecha-comprobacion");
-        if (!el) return;
-        var hoy = new Date();
-        el.textContent = new Intl.DateTimeFormat("es-ES", {
-          day: "numeric",
-          month: "long",
-          year: "numeric"
-        }).format(hoy);
-        el.setAttribute(
-          "datetime",
-          hoy.getFullYear() +
-            "-" +
-            String(hoy.getMonth() + 1).padStart(2, "0") +
-            "-" +
-            String(hoy.getDate()).padStart(2, "0")
-        );
-      })();
-    </script>
-    <script>
-      (function(){
-        var btns=[].slice.call(document.querySelectorAll('.cat-btn'));
-        var cards=[].slice.call(document.querySelectorAll('.card[data-cat]'));
-        var estado=document.getElementById('cat-estado');
-        btns.forEach(function(b){b.addEventListener('click',function(){
-          var f=b.getAttribute('data-filtro'),n=0;
-          btns.forEach(function(x){x.setAttribute('aria-pressed',x===b?'true':'false')});
-          cards.forEach(function(c){var ver=f==='todas'||c.getAttribute('data-cat')===f;c.hidden=!ver;if(ver)n++});
-          estado.textContent=f==='todas'?'Mostrando las 25 herramientas':'Mostrando '+n+' de 25 herramientas';
-        })});
-      })();
-    </script>
-  </body>
+  destroyHls();
+  var url = ch.url;
+  var isHls = /\.m3u8($|\?)/i.test(url) || /\/playlist|\/manifest/i.test(url);
+  var isFile = /\.(mp4|webm|mov|mp3|aac|ogg)($|\?)/i.test(url);
+  var mixed = location.protocol === "https:" && /^http:\/\//i.test(url);
+
+  function failGeneric(){
+    showErr("Este canal no responde",
+      (mixed ? "La señal va por HTTP y el navegador la bloquea en una página HTTPS. " : "") +
+      "Puede estar caído, con bloqueo geográfico o exigir cabeceras que el navegador no puede enviar. Prueba otro canal o copia la URL para abrirla en VLC/TiviMate.");
+  }
+
+  var nativeHls = !!video.canPlayType("application/vnd.apple.mpegurl");
+  if (!isFile && !nativeHls){
+    var myCh = ch;
+    loadHls().then(function(HlsLib){
+      if (state.current !== myCh) return;
+      if (!HlsLib.isSupported()){ video.src = url; video.play().catch(function(){}); return; }
+      startHls(HlsLib, url, failGeneric);
+    }).catch(function(){
+      if (state.current !== myCh) return;
+      video.src = url; video.play().catch(function(){});
+      video.addEventListener("loadedmetadata", fillNativeTracks, { once: true });
+    });
+  } else if (nativeHls || isFile){
+    video.src = url;
+    video.play().catch(function(){});
+    video.addEventListener("loadedmetadata", fillNativeTracks, { once: true });
+  } else {
+    showErr("Formato no compatible",
+      "Este navegador no puede reproducir esa señal (quizá sea MPEG-TS o DASH). Copia la URL y ábrela en VLC o TiviMate.");
+    return;
+  }
+  video.onerror = function(){ if (!hls) failGeneric(); };
+}
+function startHls(Hls, url, failGeneric){
+    hls = new Hls({ enableWorker: true, lowLatencyMode: false,
+                    manifestLoadingMaxRetry: 2, levelLoadingMaxRetry: 3, fragLoadingMaxRetry: 3 });
+    hls.loadSource(url);
+    hls.attachMedia(video);
+    hls.on(Hls.Events.MANIFEST_PARSED, function(){
+      fillLevels(); video.play().catch(function(){});
+    });
+    hls.on(Hls.Events.AUDIO_TRACKS_UPDATED, fillAudio);
+    hls.on(Hls.Events.SUBTITLE_TRACKS_UPDATED, fillSubs);
+    hls.on(Hls.Events.LEVEL_SWITCHED, updateStats);
+    hls.on(Hls.Events.ERROR, function(_, data){
+      if (!data.fatal) return;
+      if (data.type === Hls.ErrorTypes.NETWORK_ERROR && netRetries < 2){
+        netRetries++; setState("Reintentando…");
+        setTimeout(function(){ if (hls) hls.startLoad(); }, 900);
+      } else if (data.type === Hls.ErrorTypes.MEDIA_ERROR && !mediaRecovered){
+        mediaRecovered = true; if (hls) hls.recoverMediaError();
+      } else failGeneric();
+    });
+}
+
+function fillLevels(){
+  if (!hls) return;
+  var sel = $("qualitySel");
+  sel.innerHTML = '<option value="-1">Automática</option>' + hls.levels.map(function(l, i){
+    var label = l.height ? l.height + "p" : Math.round(l.bitrate / 1000) + " kb/s";
+    if (l.height && l.bitrate) label += " · " + (l.bitrate / 1e6).toFixed(1) + " Mb/s";
+    return '<option value="' + i + '">' + label + "</option>";
+  }).join("");
+  updateStats();
+}
+function fillAudio(){
+  if (!hls || !hls.audioTracks || hls.audioTracks.length < 2) return;
+  $("audioSel").innerHTML = hls.audioTracks.map(function(t, i){
+    return '<option value="' + i + '"' + (i === hls.audioTrack ? " selected" : "") + ">" +
+      esc(t.name || t.lang || ("Audio " + (i + 1))) + "</option>";
+  }).join("");
+}
+function fillSubs(){
+  if (!hls || !hls.subtitleTracks || !hls.subtitleTracks.length) return;
+  $("subsSel").innerHTML = '<option value="-1">Desactivados</option>' + hls.subtitleTracks.map(function(t, i){
+    return '<option value="' + i + '">' + esc(t.name || t.lang || ("Subtítulos " + (i + 1))) + "</option>";
+  }).join("");
+  // Si hay subtítulos en castellano, actívalos solos (caso Newsmax)
+  for (var i = 0; i < hls.subtitleTracks.length; i++){
+    var t = hls.subtitleTracks[i];
+    if (/^(es|spa)/i.test(t.lang || "") || /español|castellano|spanish/i.test(t.name || "")){
+      hls.subtitleTrack = i; $("subsSel").value = String(i);
+      toast("Subtítulos en castellano activados.");
+      break;
+    }
+  }
+}
+function fillNativeTracks(){
+  var subs = [], auds = [];
+  if (video.textTracks) for (var i = 0; i < video.textTracks.length; i++){
+    var t = video.textTracks[i];
+    if (t.kind === "subtitles" || t.kind === "captions") subs.push(t);
+  }
+  if (subs.length){
+    $("subsSel").innerHTML = '<option value="-1">Desactivados</option>' + subs.map(function(t, i){
+      return '<option value="' + i + '">' + esc(t.label || t.language || ("Subtítulos " + (i + 1))) + "</option>";
+    }).join("");
+    for (var j = 0; j < subs.length; j++)
+      if (/^(es|spa)/i.test(subs[j].language || "")){
+        subs[j].mode = "showing"; $("subsSel").value = String(j); break;
+      }
+  }
+  if (video.audioTracks) for (var k = 0; k < video.audioTracks.length; k++) auds.push(video.audioTracks[k]);
+  if (auds.length > 1)
+    $("audioSel").innerHTML = auds.map(function(t, i){
+      return '<option value="' + i + '"' + (t.enabled ? " selected" : "") + ">" +
+        esc(t.label || t.language || ("Audio " + (i + 1))) + "</option>";
+    }).join("");
+}
+function updateStats(){
+  if (!state.current) return;
+  var parts = [];
+  if (video.videoWidth) parts.push(video.videoWidth + "×" + video.videoHeight);
+  if (hls && hls.levels && hls.currentLevel >= 0 && hls.levels[hls.currentLevel])
+    parts.push((hls.levels[hls.currentLevel].bitrate / 1e6).toFixed(2) + " Mb/s");
+  if (video.getVideoPlaybackQuality){
+    var q = video.getVideoPlaybackQuality();
+    if (q && q.totalVideoFrames) parts.push("fotogramas perdidos: " + q.droppedVideoFrames);
+  }
+  $("stats").textContent = parts.join(" · ");
+}
+function renderEpgNow(){
+  var box = $("epgNow");
+  var ep = state.current ? epgFor(state.current) : null;
+  if (!ep){ box.className = "epgnow"; box.innerHTML = ""; return; }
+  var html = "";
+  if (ep.cur) html += '<div><span class="t">' + fmtTime(ep.cur.start) + "–" + fmtTime(ep.cur.end) +
+    "</span> " + esc(ep.cur.title) + "</div>";
+  if (ep.next) html += '<div class="next"><span class="t">' + fmtTime(ep.next.start) +
+    "</span> Después: " + esc(ep.next.title) + "</div>";
+  box.innerHTML = html; box.className = "epgnow on";
+}
+function syncFavNow(){
+  var b = $("favNowBtn");
+  if (!state.current){ b.setAttribute("aria-pressed", "false"); return; }
+  var fav = !!state.favs[chKey(state.current)];
+  b.setAttribute("aria-pressed", String(fav));
+  b.textContent = fav ? "★ Favorito" : "☆ Favorito";
+}
+function zap(dir){
+  var list = visibleChannels();
+  if (!list.length) return;
+  var idx = -1;
+  if (state.current)
+    for (var i = 0; i < list.length; i++)
+      if (chKey(list[i]) === chKey(state.current)){ idx = i; break; }
+  var next = list[(idx + dir + list.length) % list.length];
+  playChannel(next);
+  toast(next.name);
+}
+
+/* Eventos del vídeo */
+video.addEventListener("playing", function(){
+  $("spinner").classList.remove("on"); hideErr();
+  setState("Reproduciendo");
+  $("liveBadge").classList.add("on");
+  $("playIco").innerHTML = '<path d="M6.5 5h4v14h-4zM13.5 5h4v14h-4z"/>';
+  updateStats();
+});
+video.addEventListener("pause", function(){
+  if (video.currentTime > 0) setState("Pausa");
+  $("playIco").innerHTML = '<path d="M7 4.5v15l13-7.5z"/>';
+});
+video.addEventListener("waiting", function(){
+  $("spinner").classList.add("on"); setState("Cargando…");
+});
+video.addEventListener("canplay", function(){ $("spinner").classList.remove("on"); });
+video.addEventListener("loadedmetadata", function(){
+  var finite = isFinite(video.duration) && video.duration > 0;
+  $("seekRow").classList.toggle("on", finite);
+  if (finite) $("tDur").textContent = fmtDur(video.duration);
+  updateStats();
+});
+video.addEventListener("timeupdate", function(){
+  if (isFinite(video.duration) && video.duration > 0){
+    $("seek").value = String(Math.round(video.currentTime / video.duration * 1000));
+    $("tCur").textContent = fmtDur(video.currentTime);
+  }
+});
+setInterval(function(){ if (state.current && !video.paused) updateStats(); }, 4000);
+function fmtDur(s){
+  s = Math.max(0, Math.floor(s));
+  var h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), ss = s % 60;
+  return (h ? h + ":" + ("0" + m).slice(-2) : m) + ":" + ("0" + ss).slice(-2);
+}
+
+/* Controles */
+$("playBtn").onclick = function(){
+  if (!state.current){ toast("Elige primero un canal."); return; }
+  if (video.paused) video.play().catch(function(){}); else video.pause();
+};
+$("bigPlay").onclick = function(){
+  var list = visibleChannels();
+  if (list.length) playChannel(list[0]);
+  else openDlg("libres");
+};
+$("prevBtn").onclick = function(){ zap(-1); };
+$("nextBtn").onclick = function(){ zap(1); };
+$("errNextBtn").onclick = function(){ zap(1); };
+$("retryBtn").onclick = function(){ if (state.current) playChannel(state.current); };
+$("skipBtn").onclick = function(){
+  state.autoSkip = !state.autoSkip;
+  this.setAttribute("aria-pressed", String(state.autoSkip));
+  toast(state.autoSkip ? "Si un canal falla, saltará solo al siguiente." : "Salto automático desactivado.");
+};
+$("muteBtn").onclick = function(){ video.muted = !video.muted; syncVol(); };
+$("vol").oninput = function(){ video.volume = +this.value; video.muted = video.volume === 0; syncVol(); };
+function syncVol(){
+  $("vol").value = video.muted ? 0 : video.volume;
+  $("volWaves").style.opacity = (video.muted || video.volume === 0) ? .2 : 1;
+}
+$("seek").oninput = function(){
+  if (isFinite(video.duration)) video.currentTime = this.value / 1000 * video.duration;
+};
+$("liveBtn").onclick = function(){
+  if (hls && hls.liveSyncPosition) video.currentTime = hls.liveSyncPosition;
+  else if (video.seekable && video.seekable.length)
+    video.currentTime = video.seekable.end(video.seekable.length - 1);
+  video.play().catch(function(){});
+};
+$("qualitySel").onchange = function(){ if (hls) hls.currentLevel = +this.value; };
+$("audioSel").onchange = function(){
+  var v = +this.value;
+  if (hls && hls.audioTracks && hls.audioTracks.length) hls.audioTrack = v;
+  else if (video.audioTracks)
+    for (var i = 0; i < video.audioTracks.length; i++) video.audioTracks[i].enabled = (i === v);
+};
+$("subsSel").onchange = function(){
+  var v = +this.value;
+  if (hls && hls.subtitleTracks && hls.subtitleTracks.length) hls.subtitleTrack = v;
+  else if (video.textTracks){
+    var subs = [];
+    for (var i = 0; i < video.textTracks.length; i++){
+      var t = video.textTracks[i];
+      if (t.kind === "subtitles" || t.kind === "captions") subs.push(t);
+    }
+    subs.forEach(function(t, i){ t.mode = (i === v) ? "showing" : "disabled"; });
+  }
+};
+$("pipBtn").onclick = function(){
+  if (document.pictureInPictureElement) document.exitPictureInPicture().catch(function(){});
+  else if (video.requestPictureInPicture) video.requestPictureInPicture().catch(function(){ toast("PiP no disponible aquí."); });
+  else if (video.webkitSetPresentationMode) video.webkitSetPresentationMode("picture-in-picture");
+  else toast("PiP no disponible en este navegador.");
+};
+$("fsBtn").onclick = function(){
+  var w = $("videoWrap");
+  if (document.fullscreenElement) document.exitFullscreen().catch(function(){});
+  else if (w.requestFullscreen) w.requestFullscreen().catch(function(){});
+  else if (video.webkitEnterFullscreen) video.webkitEnterFullscreen();
+};
+function copyText(txt, msg){
+  function done(){ toast(msg || "Copiado."); }
+  if (navigator.clipboard && navigator.clipboard.writeText)
+    navigator.clipboard.writeText(txt).then(done, function(){ fallback(); });
+  else fallback();
+  function fallback(){
+    var ta = document.createElement("textarea");
+    ta.value = txt; document.body.appendChild(ta); ta.select();
+    try { document.execCommand("copy"); done(); } catch(e){ toast("No se pudo copiar."); }
+    ta.remove();
+  }
+}
+$("copyBtn").onclick = function(){ if (state.current) copyText(state.current.url, "URL del canal copiada."); };
+$("errCopyBtn").onclick = function(){ if (state.current) copyText(state.current.url, "URL del canal copiada."); };
+$("favNowBtn").onclick = function(){ if (state.current) toggleFav(state.current); };
+$("exportBtn").onclick = function(){
+  var list = visibleChannels();
+  if (!list.length){ toast("No hay canales que exportar en esta vista."); return; }
+  var out = "#EXTM3U\n" + list.map(function(ch){
+    return '#EXTINF:-1' + (ch.tvgId ? ' tvg-id="' + ch.tvgId + '"' : "") +
+      (ch.logo ? ' tvg-logo="' + ch.logo + '"' : "") +
+      ' group-title="' + (ch.group || "Sin grupo") + '",' + ch.name + "\n" + ch.url;
+  }).join("\n") + "\n";
+  var a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([out], { type: "audio/x-mpegurl" }));
+  a.download = (state.view === "fav" ? "favoritos" : (activeList() ? activeList().name : "canales"))
+    .toLowerCase().replace(/[^\p{L}\p{N}]+/gu, "-") + ".m3u";
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(function(){ URL.revokeObjectURL(a.href); }, 4000);
+  toast(list.length + " canales exportados a .m3u");
+};
+
+/* ---------- Guía EPG (XMLTV) ---------- */
+function parseXmltvDate(s){
+  var m = String(s || "").match(/^(\d{4})(\d{2})(\d{2})(\d{2})(\d{2})(\d{2})\s*([+-]\d{4})?/);
+  if (!m) return 0;
+  var iso = m[1] + "-" + m[2] + "-" + m[3] + "T" + m[4] + ":" + m[5] + ":" + m[6];
+  if (m[7]) iso += m[7].slice(0, 3) + ":" + m[7].slice(3);
+  var t = Date.parse(iso);
+  return isNaN(t) ? 0 : t;
+}
+function loadEPG(list, btn){
+  if (!list || !list.epgUrl) return;
+  if (btn) btn.disabled = true;
+  toast("Cargando la guía EPG…");
+  fetch(list.epgUrl).then(function(r){
+    if (!r.ok) throw new Error("HTTP " + r.status);
+    if (/\.gz($|\?)/i.test(list.epgUrl) && window.DecompressionStream && r.body)
+      return new Response(r.body.pipeThrough(new DecompressionStream("gzip"))).text();
+    return r.text();
+  }).then(function(xml){
+    if (xml.length > 40000000) throw new Error("guía demasiado grande");
+    var doc = new DOMParser().parseFromString(xml, "text/xml");
+    var progs = doc.getElementsByTagName("programme");
+    var from = Date.now() - 3 * 3600e3, to = Date.now() + 18 * 3600e3, n = 0;
+    for (var i = 0; i < progs.length; i++){
+      var p = progs[i], start = parseXmltvDate(p.getAttribute("start")),
+          end = parseXmltvDate(p.getAttribute("stop"));
+      if (!start || end < from || start > to) continue;
+      var id = p.getAttribute("channel");
+      var titleEl = p.getElementsByTagName("title")[0];
+      if (!id || !titleEl) continue;
+      (state.epg[id] = state.epg[id] || []).push(
+        { start: start, end: end, title: titleEl.textContent.trim() });
+      n++;
+    }
+    Object.keys(state.epg).forEach(function(k){
+      state.epg[k].sort(function(a,b){ return a.start - b.start; });
+    });
+    renderChannels(); renderEpgNow();
+    toast(n ? "Guía cargada: ahora ves qué echan en cada canal." : "La guía no trae programas para estas horas.");
+  }).catch(function(e){
+    toast("No se pudo cargar la guía EPG (" + e.message + ").");
+  }).then(function(){ if (btn) btn.disabled = false; });
+}
+
+/* ---------- Añadir listas ---------- */
+var dlg = $("addDlg");
+function openDlg(tab){
+  switchTab(tab || "libres");
+  if (dlg.showModal) dlg.showModal(); else dlg.setAttribute("open", "");
+}
+function closeDlg(){ if (dlg.open) dlg.close(); }
+function switchTab(tab){
+  document.querySelectorAll("#tabs button").forEach(function(b){
+    b.setAttribute("aria-pressed", String(b.dataset.tab === tab));
+  });
+  document.querySelectorAll("[data-pane]").forEach(function(p){
+    p.hidden = p.dataset.pane !== tab;
+  });
+}
+document.querySelectorAll("#tabs button").forEach(function(b){
+  b.onclick = function(){ switchTab(b.dataset.tab); };
+});
+$("addBtn").onclick = function(){ openDlg("libres"); };
+$("dlgClose").onclick = closeDlg;
+dlg.addEventListener("click", function(e){ if (e.target === dlg) closeDlg(); });
+
+$("presetGrid").innerHTML = PRESETS.map(function(p, i){
+  return '<button class="presetcard" data-p="' + i + '"><span><b>' + esc(p.name) + "</b><span>" +
+    esc(p.desc) + '</span></span><span class="go">Cargar →</span></button>';
+}).join("") +
+  '<button class="presetcard" id="presetNewsmax"><span><b>Newsmax</b><span>Canal suelto de noticias (EE. UU.), con subtítulos en castellano si la señal los trae</span></span><span class="go">Ver →</span></button>';
+document.querySelectorAll("#presetGrid [data-p]").forEach(function(b){
+  b.onclick = function(){ var p = PRESETS[+b.dataset.p]; fetchList(p.name, p.url, b); };
+});
+$("presetNewsmax").onclick = function(){ addSingle(NEWSMAX.name, NEWSMAX.url, NEWSMAX.group, true); };
+
+$("urlGo").onclick = function(){
+  var url = $("urlInput").value.trim();
+  if (!/^https?:\/\//i.test(url)){ toast("Pega una URL válida que empiece por http:// o https://"); return; }
+  var name = $("urlName").value.trim() ||
+    url.replace(/^https?:\/\//i, "").split("/")[0];
+  fetchList(name, url, this);
+};
+$("fileInput").onchange = function(){
+  var files = Array.prototype.slice.call(this.files || []);
+  if (!files.length) return;
+  var pending = files.length;
+  files.forEach(function(f){
+    f.text().then(function(t){
+      addList(f.name.replace(/\.(m3u8?|txt)$/i, ""), parseM3U(t, f.name), "file", "");
+    }).catch(function(){ toast("No se pudo leer " + f.name); })
+      .then(function(){ if (--pending === 0) closeDlg(); });
+  });
+  this.value = "";
+};
+$("pasteGo").onclick = function(){
+  var t = $("pasteText").value.trim();
+  if (!t){ toast("Pega primero el contenido de la lista."); return; }
+  var name = $("pasteName").value.trim() || "Lista pegada";
+  if (addList(name, parseM3U(t, name), "paste", "")) closeDlg();
+};
+$("xtGo").onclick = function(){
+  var server = $("xtServer").value.trim().replace(/\/+$/, "");
+  var user = $("xtUser").value.trim(), pass = $("xtPass").value;
+  if (!/^https?:\/\//i.test(server) || !user || !pass){
+    toast("Completa servidor (con http:// o https://), usuario y contraseña."); return;
+  }
+  var url = server + "/get.php?username=" + encodeURIComponent(user) +
+            "&password=" + encodeURIComponent(pass) + "&type=m3u_plus&output=m3u8";
+  fetchList("Xtream · " + server.replace(/^https?:\/\//i, ""), url, this);
+};
+function addSingle(name, url, group, play){
+  var parsed = { channels: [{ name: name, logo: "", group: group || "Sueltos",
+                               tvgId: "", url: url, listName: "Sueltos" }], epgUrl: "" };
+  var existing = state.lists.filter(function(l){ return l.name === "Sueltos"; })[0];
+  var ch = parsed.channels[0];
+  if (existing){
+    existing.channels.push(ch); state.activeListId = existing.id;
+    state.view = "all"; syncViewButtons();
+    renderLists(); renderGroups(); renderChannels();
+  } else addList("Sueltos", parsed, "single", "");
+  closeDlg();
+  if (play) playChannel(ch);
+}
+$("singleGo").onclick = function(){
+  var url = $("singleUrl").value.trim();
+  if (!/^https?:\/\//i.test(url)){ toast("Pega la URL del directo."); return; }
+  addSingle($("singleName").value.trim() || "Canal suelto", url,
+            $("singleGroup").value.trim() || "Sueltos", true);
+};
+
+/* ---------- Filtros y vistas ---------- */
+function syncViewButtons(){
+  $("viewAll").setAttribute("aria-pressed", String(state.view === "all"));
+  $("viewFav").setAttribute("aria-pressed", String(state.view === "fav"));
+  $("viewRecent").setAttribute("aria-pressed", String(state.view === "recent"));
+  $("favBtn").setAttribute("aria-pressed", String(state.view === "fav"));
+}
+function setView(v){ state.view = v; state.shown = 250; syncViewButtons(); renderChannels(); }
+$("viewAll").onclick = function(){ setView("all"); };
+$("viewFav").onclick = function(){ setView("fav"); };
+$("viewRecent").onclick = function(){ setView("recent"); };
+$("favBtn").onclick = function(){ setView(state.view === "fav" ? "all" : "fav"); };
+var qTimer = null;
+$("q").oninput = function(){
+  clearTimeout(qTimer);
+  qTimer = setTimeout(function(){ state.shown = 250; renderChannels(); }, 140);
+};
+$("groupSel").onchange = function(){ state.shown = 250; renderChannels(); };
+$("sortSel").onchange = function(){ renderChannels(); };
+
+document.addEventListener("keydown", function(e){
+  var tag = (e.target.tagName || "").toLowerCase();
+  if (tag === "input" || tag === "textarea" || tag === "select" || dlg.open) return;
+  if (e.key === " "){ e.preventDefault(); $("playBtn").click(); }
+  else if (e.key === "ArrowDown"){ e.preventDefault(); zap(1); }
+  else if (e.key === "ArrowUp"){ e.preventDefault(); zap(-1); }
+  else if (e.key === "f" || e.key === "F") $("fsBtn").click();
+  else if (e.key === "m" || e.key === "M") $("muteBtn").click();
+});
+
+/* ---------- Arranque: España integrada al instante, refresco por detrás ---------- */
+renderLists(); renderGroups(); renderChannels(); syncViewButtons();
+(function boot(){
+  var parsed = { epgUrl: EMBEDDED_ES.epg, channels: EMBEDDED_ES.ch.map(function(a){
+    return { name:a[0], group:a[1], url:a[2], logo:a[3], tvgId:a[4], listName:"España" };
+  })};
+  var list = addList("España", parsed, "integrada", PRESETS[0].url, true);
+  if (list && !state.current){
+    $("bigPlayTitle").textContent = list.channels.length + " canales listos";
+    $("bigPlaySub").textContent = "Pulsa para ver el primero, o elige el que quieras en la lista. Con «Añadir lista» metes las tuyas.";
+    setState(list.channels.length + " canales");
+  }
+  // Refresco silencioso: si iptv-org responde, la lista queda al día sin tocar lo que estés viendo.
+  fetchTimeout(PRESETS[0].url, 15000).then(function(r){
+    if (!r.ok) throw new Error("HTTP " + r.status);
+    return r.text();
+  }).then(function(text){
+    var fresh = parseM3U(text, "España");
+    if (!fresh.channels.length || !list) return;
+    list.channels = fresh.channels;
+    list.epgUrl = fresh.epgUrl || list.epgUrl;
+    renderLists();
+    if (state.activeListId === list.id){ renderGroups(); renderChannels(); }
+    if (!state.current){
+      $("bigPlayTitle").textContent = list.channels.length + " canales listos";
+      setState(list.channels.length + " canales");
+    }
+  }).catch(function(){ /* sin red: se queda la copia integrada */ });
+})();
+
+</script>
+</body>
 </html>
